@@ -1,0 +1,76 @@
+# Title Cart
+
+Title screens for old **Atari 2600** games, made from your own ROM in your own browser.
+
+**[Open Title Cart](https://retroverse-studios.github.io/title-cart/)**, or download the page from there and run it with your internet switched off.
+
+![The page, with an example title on a television and the choices beside it](site/assets/title.png)
+
+Most early 2600 games opened straight on the game, and you picked a variation by number from the manual. Give this page a 2K or 4K ROM and it adds:
+
+- **a title**, in your words and colours
+- **the game's own characters** walking across it, which the page finds by playing the game
+- **a menu** for the console's switches: the game number (SELECT), the two difficulty switches and the TV type switch, for the ones the game uses
+
+It changes nothing about how the game plays. You can play the result in the page or save it as an 8K file.
+
+**Your ROM stays on your computer.** There is no upload and no server. The page is one file, and it carries a rule that makes the browser refuse to send anything. `make test` checks that the refusal works.
+
+## What works
+
+On 17 December 2026 it was given 372 different 2K and 4K files, prototypes and European versions among them, and made a title for 360.
+
+| Files | |
+| ---: | --- |
+| 269 | Pick a game on the title and the button starts it |
+| 75 | The button opens the game, and you may have to press RESET there |
+| 16 | A title, and then the game opens as it always did |
+| 12 | No title. Eleven use the addresses that both kinds of 8K cartridge need, *Q\*bert* and *Reactor* among them. One is a test cartridge |
+
+These are the tool's own checks: a few seconds of each game, in an emulator, beside the original. [`docs/how-it-works.md`](docs/how-it-works.md) says what that can miss.
+
+Games of 8K and up already switch banks in their own ways, and are not done.
+
+There are no games here, and no changed ones. Please keep the files you make to yourself.
+
+## Playing
+
+On the title, up and down move between lines, left and right change them, and the button starts. In the game, SELECT goes back to the title.
+
+In Stella, the arrow keys and Space are the joystick, F2 is RESET and F1 is SELECT. On a Mac laptop, hold Fn as well.
+
+## Building it
+
+You need [dasm](https://dasm-assembler.github.io/) and Node.
+
+```
+make          # site/index.html
+make test     # titles every ROM you put in rom/, and tries the page in Chrome
+make serve    # http://localhost:8600
+```
+
+| | |
+| --- | --- |
+| [`docs/how-it-works.md`](docs/how-it-works.md) | How a page that knows nothing about a game can give it a menu |
+| [`src/title.asm`](src/title.asm) | The title screen |
+| [`src/study.js`](src/study.js) | Plays the game and takes notes |
+| [`src/make.js`](src/make.js) | Makes the cartridge |
+| [`src/prove.js`](src/prove.js) | Plays it beside the original |
+| [`page/page.html`](page/page.html) | The page. `site/` is built from it |
+| [`JOURNAL.md`](JOURNAL.md) | What was asked, tried and decided |
+
+## Where it came from
+
+Two earlier projects put titles on one game each, by hand: [*Twenty-Seven Fields*](https://twenty-seven-fields.retroverse.studio/combat-patcher.html) for *Combat* and [*Mind the Walls*](https://mind-the-walls.retroverse.studio/patcher.html) for *Berzerk*. Those change the games as well. This one only adds the front.
+
+I looked for an existing tool that does this and did not find one. If you made one, or know who did, please [tell me](https://github.com/retroverse-studios/title-cart/issues) and I will credit it here.
+
+## Who made this, and how
+
+I have followed the Atari 2600 scene for years and I am not an expert on this machine. The people who worked out the hardware, wrote the emulators and shared what they knew are.
+
+The code, the page and the words here were written by generative AI models under my direction. [`AI-USE.md`](AI-USE.md) has the details.
+
+## Licence
+
+[MIT](LICENSE), for what is in this repo. The games belong to their owners. This project is not made or approved by Atari or any other game company.

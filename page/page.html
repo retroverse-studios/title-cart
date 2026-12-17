@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; img-src data: blob:; media-src blob:; connect-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Title Cart: title screens for old Atari 2600 games</title>
+<meta name="description" content="Give your own Atari 2600 ROM a title screen, with its own characters walking across it and a menu for the console's switches. It all happens in your browser, and your ROM is never uploaded.">
+<meta property="og:title" content="Title Cart">
+<meta property="og:description" content="Title screens for old Atari 2600 games, made from your own ROM in your own browser.">
+<meta property="og:image" content="https://retroverse-studios.github.io/title-cart/assets/title.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23161a3a' d='M1 0h14v16H1z'/%3E%3Cpath fill='%23ffb81c' d='M3 2h10v2H3z'/%3E%3Cpath fill='%23ff8a1c' d='M7 4h2v3H7z'/%3E%3Cpath fill='%23f0552b' d='M7 7h2v3H7z'/%3E%3Cpath fill='%23fff' d='M3 12h10v1H3z'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--ink:#161a3a;--sun:#ffb81c;--paper:#fff;--sky:#e8edf9;--line:#b9c3e2;--soft:#4d5580;--blue:#2438b8;--red:#b3200f;--ok:#11663a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.55 "Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.top{background:var(--sun)}
+h1{font-size:clamp(44px,7vw,84px);line-height:.95;letter-spacing:-.03em;margin:0 0 14px;font-weight:800}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 10px}
+h3{font-size:18px;line-height:1.25;margin:26px 0 8px}
+p+h2,table+h2,ul+h2{margin-top:30px}p{margin:0 0 14px;max-width:66ch}a{color:var(--blue)}.top a{color:var(--ink)}
+.lede{font-size:clamp(18px,2vw,21px);max-width:50ch;margin-bottom:clamp(22px,3vw,36px)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.set{background:var(--ink);color:#fff;border-radius:18px;padding:16px;position:sticky;top:16px}
+.tube{position:relative;aspect-ratio:4/3;background:#000;border-radius:10px;overflow:hidden;outline:0}
+.tube:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.tube canvas{position:absolute;inset:0;width:100%!important;height:100%!important;image-rendering:pixelated}
+.bar{position:absolute;left:0;bottom:0;height:8px;background:var(--sun);width:0}
+.knobs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:12px}.knobs p{margin:0;flex:1 1 200px;font-size:15px}
+.panel{background:var(--paper);border-radius:18px;padding:clamp(18px,2.4vw,28px)}
+.panel h3:first-of-type{margin-top:20px}
+.safe{border:3px solid var(--ok);border-radius:12px;padding:14px 16px;background:#eefaf2}
+.safe h2{font-size:22px;color:var(--ok);margin:0 0 4px}.safe p{font-size:16px;margin:0 0 10px}.safe p:last-child{margin:0}
+button,.btn{font-family:inherit;font-size:16px;font-weight:700;line-height:1.1;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+button:disabled{opacity:.4;cursor:default}.go{background:var(--ink);color:#fff}
+.knobs button{border-color:#8f98cc;color:#fff;font-size:14px;padding:0 14px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.drop{border:2px dashed var(--soft);border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.drop.over{background:#fff3d1}.drop.ok{border-style:solid;border-color:var(--ok)}.drop p{margin:0;flex:1 1 180px}
+input[type=file],.sw input,.fig input{position:absolute;opacity:0;width:1px;height:1px}
+input[type=file]:focus-visible+.btn,.sw input:focus-visible+i,.fig input:focus-visible+span{outline:3px solid var(--blue);outline-offset:3px}
+fieldset{border:0;margin:0;padding:0}fieldset:disabled{opacity:.45}legend,.lab{font-weight:700;padding:0;margin-bottom:4px;display:block}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=text]{width:100%;min-height:44px;font-family:inherit;font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.sw label,.fig label{cursor:pointer;position:relative}
+.sw i{display:block;width:44px;height:44px;border-radius:10px;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}.sw input:checked+i{box-shadow:0 0 0 4px var(--ink)}
+.fig{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.fig span{display:flex;align-items:center;justify-content:center;height:84px;background:#000;border-radius:10px;border:3px solid #000}.fig input:checked+span{border-color:var(--sun);box-shadow:0 0 0 3px var(--ink)}
+.fig canvas{image-rendering:pixelated;width:48px;height:64px}
+.opts{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.check input{width:22px;height:22px;accent-color:var(--blue);flex:none}
+#menunote{margin-bottom:12px}#fignote{margin-bottom:10px}.line{border-top:1px solid var(--line);padding:4px 0}.line .pair{padding:2px 0 10px 32px}.line .pair input{min-height:44px;font-size:15px}
+details summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:300px;overflow:auto;padding:4px}.names label{font-size:14px;color:var(--soft)}
+.do{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.do button{flex:1 1 150px;min-height:50px}
+.hint{font-size:15px;color:var(--soft);margin:6px 0 0}#msg{margin:12px 0 0;min-height:1.6em;font-weight:600}.bad{color:var(--red)!important}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(26px,4vw,60px)}
+table{border-collapse:collapse;width:100%;max-width:640px}td{padding:9px 14px 9px 0;border-top:1px solid var(--line);vertical-align:top}td:first-child{font-weight:700;white-space:nowrap}
+.foot{background:var(--ink);color:#dfe4ff;font-size:15px}.foot a{color:var(--sun)}.foot pre{white-space:pre-wrap;font-size:13px;max-height:300px;overflow:auto}.foot p{max-width:84ch}
+[hidden]{display:none!important}
+@media(max-width:880px){.two,.cols{grid-template-columns:minmax(0,1fr)}.set{position:static}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+<h1>Title Cart</h1>
+<p class="lede">Most early Atari 2600 games had no title screen. They opened straight on the game, and you looked up a number in the manual. Give this page your own ROM and it adds a title, with the game's own characters walking across it and a menu for the console's switches.</p>
+<div class="two">
+<div class="set">
+<div class="tube" id="tube" tabindex="0" aria-label="The television. While a game is on, it takes the arrow keys and Space."><canvas id="preview" width="160" height="212" role="img" aria-label="The title screen you are making"></canvas><canvas id="tv" hidden></canvas><div class="bar" id="bar"></div></div>
+<div class="knobs"><p id="tvnote">An example, with figures of our own. Choose a file to see yours.</p>
+<button id="kselect" hidden>SELECT</button><button id="kreset" hidden>RESET</button><button id="ksound" hidden>Sound on</button><button id="koff" hidden>Back to editing</button></div>
+</div>
+<main class="panel">
+<section class="safe" aria-labelledby="safehead">
+<h2 id="safehead">Your ROM never leaves this computer</h2>
+<p id="safeweb">There is no upload. The page reads the file inside your browser, and it is set so the browser blocks it from sending anything. To be sure, download the page, switch off your internet and use the copy. It does everything this one does.</p>
+<p id="safecopy" hidden>This is your own copy of the page. It works with your internet switched off.</p>
+<p id="getit"><a class="btn" href="title-cart.html" download="title-cart.html">Download this page</a></p>
+</section>
+
+<h3>1. Your ROM</h3>
+<div class="drop" id="drop"><p id="which">Drop a 2K or 4K game file here. They usually end in .a26 or .bin.</p><input type="file" id="file" accept=".a26,.bin,.rom,.26,application/octet-stream"><label class="btn" for="file">Choose file</label></div>
+
+<h3>2. The title</h3>
+<div class="pair"><label><span class="lab">First line</span><input type="text" id="l1" maxlength="10" value="TITLE" autocomplete="off" spellcheck="false"></label><label><span class="lab">Second line</span><input type="text" id="l2" maxlength="10" value="CART" autocomplete="off" spellcheck="false"></label></div>
+<fieldset><legend hidden>Colours</legend><div class="sw" id="hues"></div></fieldset>
+<div class="opts"><label class="check"><input type="checkbox" id="solid"> One colour, no gradient</label></div>
+
+<fieldset id="rest" disabled>
+<h3>3. Who walks across it</h3>
+<p class="hint" id="fignote">The game's characters appear here once you have chosen a file. Pick up to two.</p>
+<div class="fig" id="figs"></div>
+<div class="opts" id="figopts" hidden><label class="check"><input type="checkbox" id="turns" checked> They turn round to walk back</label><label class="check"><input type="checkbox" id="mirror"> Face the other way</label></div>
+
+<h3>4. The menu</h3>
+<p class="hint" id="menunote">The switches on the console, as choices on the screen. Change the words if you know what they do in this game, up to twelve letters each.</p>
+<div id="gameline" class="line" hidden><p style="margin:8px 0"><b id="gamecount"></b></p><details id="namebox"><summary>Name the games (optional)</summary><div class="names" id="names"></div></details></div>
+<div class="line"><label class="check"><input type="checkbox" id="left"> <span id="leftlab">Left difficulty switch</span></label><div class="pair"><input type="text" id="left1" maxlength="12" value="LEFT A" aria-label="Words for the left switch at A"><input type="text" id="left0" maxlength="12" value="LEFT B" aria-label="Words for the left switch at B"></div></div>
+<div class="line"><label class="check"><input type="checkbox" id="right"> <span id="rightlab">Right difficulty switch</span></label><div class="pair"><input type="text" id="right1" maxlength="12" value="RIGHT A" aria-label="Words for the right switch at A"><input type="text" id="right0" maxlength="12" value="RIGHT B" aria-label="Words for the right switch at B"></div></div>
+<div class="line"><label class="check"><input type="checkbox" id="tvt"> <span id="tvtlab">TV type switch</span></label><div class="pair"><input type="text" id="tv1" maxlength="12" value="COLOR" aria-label="Words for the TV type switch at colour"><input type="text" id="tv0" maxlength="12" value="B-W" aria-label="Words for the TV type switch at black and white"></div></div>
+<div class="line"><label class="check"><input type="checkbox" id="back" checked> <span>SELECT goes back to the title</span></label></div>
+<div class="line" style="padding-top:12px"><label><span class="lab">The line that blinks</span><input type="text" id="begin" maxlength="12" value="FIRE STARTS" autocomplete="off" spellcheck="false"></label><p class="hint">For a paddle game, try RESET STARTS.</p></div>
+
+<h3>5. Play it or keep it</h3>
+<div class="do" style="margin-top:8px"><button type="button" class="go" id="play">Play here</button><button type="button" id="save">Save the file</button></div>
+</fieldset>
+<p id="msg" role="status">Choose your file first.</p>
+</main>
+</div></div></header>
+
+<section class="band"><div class="in cols">
+<div><h2>What it does to the game</h2>
+<p>The title goes in a second 4K bank, so the file becomes an 8K cartridge. The game is the one you gave it. A few of its instructions change, at the places where it starts and where it looks at the console's switches.</p>
+<p>The page knows nothing about your game beforehand. It plays it for a while out of sight, presses SELECT until the first game comes round again, flips the switches to see if anything changes, and notes what the characters look like. Then it makes the new cartridge and plays that beside the original. It only offers you one that begins the same way.</p>
+<h2>What works</h2>
+<!--RESULTS-->
+<p>Games bigger than 4K are not done yet. Their own bank switching gets in the way.</p></div>
+<div><h2>Playing</h2>
+<table><tr><td>On the title</td><td>Up and down move between lines, left and right change them, the button starts</td></tr><tr><td>Here</td><td>Arrow keys and Space. The second player has I, J, K, L and N</td></tr><tr><td>In Stella</td><td>Arrow keys and Space. F2 is RESET and F1 is SELECT. On a Mac laptop, hold Fn as well</td></tr><tr><td>With paddles</td><td>SELECT changes the game and RESET starts it. Here, the mouse turns the paddle and the right arrow is its button</td></tr><tr><td>Real console</td><td>Copy the saved file to a cartridge that takes ROM files, such as a Harmony</td></tr></table>
+<p style="margin-top:14px">Most come out as F8, the ordinary kind of 8K cartridge. A game that uses the addresses F8 needs comes out as 0840, a rarer kind. Stella knows both, and so does the UnoCart's software. If your cartridge shows nothing for one of those, it may not know 0840.</p>
+<p style="margin-top:14px">The menu starts with the switches as they are set on your console. Once you are playing, the menu's choice is the one that counts.</p>
+<h2>Why there are no games here</h2>
+<p>They belong to the people who made them, and so do changed copies. Please keep what you make here to yourself.</p>
+<h2>Two games with more than a title</h2>
+<p><a href="https://twenty-seven-fields.retroverse.studio/combat-patcher.html">Combat</a> can have a computer opponent and mazes you draw, and <a href="https://mind-the-walls.retroverse.studio/patcher.html">Berzerk</a> can have rooms that stay where they are. Each has its own page, and Title Cart grew out of them.</p></div>
+</div></section>
+
+<footer class="band foot"><div class="in">
+<h2>Who made this</h2>
+<p>Title Cart, this page and its words were made by generative AI models under the direction of Michael Borck of <a href="https://retroverse.studio/">RetroVerse Studios</a>, a long-time watcher of the 2600 scene. <a href="https://github.com/retroverse-studios/title-cart/blob/main/AI-USE.md">AI-USE.md</a> says which parts, and how they are checked. The code is on <a href="https://github.com/retroverse-studios/title-cart">GitHub</a> under the MIT licence. If a game goes wrong, <a href="https://github.com/retroverse-studios/title-cart/issues">tell us which one</a>, but please don't attach the ROM.</p>
+<p>The emulator inside the page is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner, MIT licence. More of our 2600 work is at <a href="https://2600.retroverse.studio/">2600.retroverse.studio</a>.</p>
+<p>This page is not made or approved by Atari or any other game company. Names of games and companies are their owners' trademarks.</p>
+<details><summary>Licences of the emulator and the parts it uses</summary><pre>/*NOTICES*/</pre></details>
+</div></footer>
+
+<script type="text/plain" id="worker">/*WORKER*/</script>
+<script type="text/plain" id="engine">/*ENGINE*/</script>
+<script>/*PLAYER*/</script>
+<script>
+{
+const PART = /*PART*/null, PAL = '/*PALETTE*/', GLYPHS = '/*GLYPHS*/';
+const $ = (id) => document.getElementById(id), colour = (c) => '#' + PAL.substr((c >> 1) * 6, 6);
+const LOOKS = { Sunset: [66, 68, 70, 54, 56, 40, 42, 26, 28, 30], Orange: [34, 36, 38, 38, 40, 40, 42, 42, 44, 46], Red: [64, 66, 66, 68, 68, 70, 72, 74, 76, 78], Violet: [98, 100, 102, 86, 88, 88, 90, 74, 76, 78], Blue: [130, 132, 134, 134, 136, 152, 154, 154, 156, 158], Green: [178, 180, 182, 198, 200, 200, 202, 218, 220, 222], Silver: [4, 4, 6, 6, 8, 8, 10, 10, 12, 14] };
+let mine = null, fileName = '', info = null, player = null, playing = false, busy = false, wrong = '';
+if (location.protocol === 'file:') { $('safeweb').hidden = $('getit').hidden = true; $('safecopy').hidden = false; }
+
+// --- the worker that does the work ---
+const blob = (id) => URL.createObjectURL(new Blob([$(id).textContent], { type: 'text/javascript' })), engine = new Worker(blob('engine')), waiting = new Map(); let count = 0;
+const ask = (job, o = {}) => new Promise((yes, no) => { waiting.set(++count, [yes, no]); engine.postMessage({ id: count, job, ...o }); });
+engine.onmessage = ({ data: d }) => {
+  if (d.picture) { const c = $('preview'); if (c.height !== d.high) c.height = d.high; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.picture.buffer), 160, d.high), 0, 0); }
+  else if (d.progress !== undefined) $('bar').style.width = d.progress * 100 + '%';
+  else { const [yes, no] = waiting.get(d.id); waiting.delete(d.id); d.error ? no(new Error(d.error)) : yes(d.done); }
+};
+const say = (t, bad) => { $('msg').textContent = t; $('msg').classList.toggle('bad', !!bad); };
+
+// --- what is wanted ---
+const hue = () => document.querySelector('input[name=hue]:checked').value;
+// sixteen rows from the bottom of the title's space. The words fill the ones between, so each line of them gets the whole run of colours
+const ramp = (two) => { const l = LOOKS[hue()]; if ($('solid').checked) return Array(16).fill(l[6]); const at = (f) => l[Math.round(f * 9)], o = Array(16).fill(l[9]); if (two) for (let i = 0; i < 5; i++) o[2 + i] = o[9 + i] = at(i / 4); else for (let i = 0; i < 10; i++) o[3 + i] = at(i / 9); return o; };
+const text = () => [$('l1').value, $('l2').value].map((s) => s.trim()).filter(Boolean).join('\n');
+const picked = () => [...document.querySelectorAll('#figs input:checked')].sort((a, b) => a.dataset.when - b.dataset.when).map((i) => ({ ...info.figures[i.value], turns: $('turns').checked, mirror: $('mirror').checked }));
+const want = () => ({ text: text(), ramp: ramp(text().includes('\n')), figures: info ? picked() : [], rows: info ? [['left', 'left'], ['right', 'right'], ['tv', 'tvt']].filter(([, id]) => $(id).checked).map(([k]) => k) : [], select: $('back').checked,
+  names: [...document.querySelectorAll('#names input')].map((i) => i.value.trim()), words: { start: $('begin').value, left: [$('left0').value, $('left1').value], right: [$('right0').value, $('right1').value], tv: [$('tv0').value, $('tv1').value] } });
+const okay = (t) => [...t.toUpperCase()].every((c) => GLYPHS.includes(c));
+function check(w) {
+  if (!w.text) return 'Type a name for the title.';
+  const bad = [w.text.replace('\n', ''), ...w.names, ...Object.values(w.words).flat()].flatMap((t) => [...t.toUpperCase()]).find((c) => !GLYPHS.includes(c));
+  return bad ? `The title can't draw ${bad}. It has letters, numbers and - . ! ' / + & ? :` : '';
+}
+let later = null, turn = 0;
+function refresh(now) { clearTimeout(later); later = setTimeout(update, now ? 0 : 250); }
+async function update() {
+  const w = want(); wrong = check(w); for (const r of document.querySelectorAll('input[name=hue]')) { const l = LOOKS[r.value]; r.nextElementSibling.style.background = $('solid').checked ? colour(l[6]) : `linear-gradient(${[...l].reverse().map((c, k) => `${colour(c)} ${k * 10}% ${k * 10 + 10}%`).join(',')})`; }
+  if (busy) return; const me = ++turn;
+  if (!wrong) try { await (info ? ask('look', { want: w }) : ask('demo', { want: w })); } catch (e) { wrong = e.message === 'full' ? 'That is more than the cartridge can hold. Try fewer names, or one figure.' : e.message; }
+  if (me !== turn || busy) return;
+  $('play').disabled = $('save').disabled = !!wrong || !info; if (wrong) say(wrong, true); else if (info) say(ready()); else if (!mine) say('Choose your file first.');
+}
+const ready = () => info.way === 'play' ? 'Ready. The button on the title starts the game.' : info.way === 'ready' ? 'Ready. The button on the title opens the game, and if it waits there, press RESET.' : 'Ready. This one gets a title, and then opens as it always did.';
+
+// --- a file ---
+function title(name) {                          // a first guess, from the name of the file
+  const words = name.replace(/\.[^.]*$/, '').replace(/[([].*/, '').replace(/ - .*/, '').replace(/_/g, ' ').toUpperCase().split('').filter((c) => GLYPHS.includes(c)).join('').trim().split(/ +/), l = ['', ''];
+  for (const w of words) { const k = !l[1] && (l[0] + ' ' + w).trim().length <= 10 ? 0 : 1; if ((l[k] + ' ' + w).trim().length > 10) break; l[k] = (l[k] + ' ' + w).trim(); }
+  if (!l[0] && !l[1]) l[0] = (words[0] || 'GAME').slice(0, 10); if (words.length === 2 && l[0].includes(' ')) return words; return l;
+}
+async function take(file) {
+  if (!file || busy) return;
+  const b = file.size > 65536 ? new Uint8Array(0) : new Uint8Array(await file.arrayBuffer()); let error = '', rom = b;
+  if (b[0] === 0x50 && b[1] === 0x4b) error = 'That is a zip file. Unzip it and choose the file inside.';
+  else if (b.length === 8192 && b.subarray(0, 4096).every((v, i) => v === b[4096 + i])) rom = b.slice(0, 4096);
+  else if (b.length !== 2048 && b.length !== 4096) error = `${file.name} is ${file.size.toLocaleString()} bytes. Title Cart takes 2K and 4K games: 2,048 or 4,096 bytes.`;
+  if (playing) await off();
+  if (error) { $('which').textContent = error; $('which').classList.add('bad'); $('drop').classList.remove('ok'); return; }
+  mine = rom; fileName = file.name; info = null; busy = true; turn++; $('rest').disabled = true; $('figs').replaceChildren(); $('figopts').hidden = true; $('gameline').hidden = true; $('names').replaceChildren();
+  $('which').classList.remove('bad'); $('which').textContent = file.name; $('drop').classList.add('ok'); [$('l1').value, $('l2').value] = [...title(file.name), ''];
+  $('file').disabled = true; $('tvnote').textContent = 'Playing your game to see how it works. This takes up to a minute.'; say('Studying the game. You can change the title while you wait.');
+  let r; try { r = await ask('study', { bytes: rom, rows: ['left', 'right'] }); } catch (e) { r = { ok: false, why: e.message }; }
+  busy = false; $('file').disabled = false; $('bar').style.width = 0;
+  if (!r.ok) { $('tvnote').textContent = 'An example, with figures of our own.'; mine = null; await update(); say(r.why === 'clash' ? 'Sorry, this game can\'t have a title. It uses the addresses that both kinds of 8K cartridge need for switching banks.' : `Sorry, this one does not work yet. Every version the page made went wrong when it was tried (${r.why}).`, true); return; }
+  info = r; $('rest').disabled = false; fill(); refresh(true);
+  $('tvnote').textContent = 'Your title, running. Choose Play here to try it.';
+}
+function fill() {
+  const r = info; $('figs').replaceChildren(...r.figures.map((f, i) => {
+    const l = document.createElement('label'), n = document.createElement('input'), s = document.createElement('span'), c = document.createElement('canvas'); n.type = 'checkbox'; n.value = i; n.checked = i < 2; n.dataset.when = i; n.setAttribute('aria-label', `Figure ${i + 1}`);
+    c.width = 24; c.height = 32; s.append(c); l.append(n, s); let k = 0;
+    const draw = () => { const g = c.getContext('2d'), m = f.frames[k++ % f.frames.length], w = 1; g.clearRect(0, 0, 24, 32); m.bits.slice(0, 32).forEach((v, y) => { const q = m.colours[y]; g.fillStyle = colour((q & 15) < 4 ? q & 240 | 4 : q); for (let x = 0; x < 8; x++) if (v >> (7 - x) & 1) g.fillRect(x * 2 + 4, y + (32 - m.bits.length >> 1), 2 * w, 1); }); };
+    draw(); if (f.frames.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const t = setInterval(() => (l.isConnected ? draw() : clearInterval(t)), 180); } return l;
+  }));
+  $('figopts').hidden = !r.figures.length; $('fignote').textContent = r.figures.length ? 'These are from your game. Pick up to two, or none.' : 'No figures were found in this game, so the title goes without.';
+  $('gameline').hidden = r.games < 2; $('gamecount').textContent = `${r.games} games found with the SELECT switch`;
+  $('names').replaceChildren(...(r.games > 1 ? Array.from({ length: r.games }, (_, i) => { const l = document.createElement('label'), n = document.createElement('input'); n.type = 'text'; n.maxLength = 12; l.append(`Game ${i + 1}`, n); return l; }) : []));
+  for (const [k, id, name] of [['left', 'left', 'Left difficulty switch'], ['right', 'right', 'Right difficulty switch'], ['tv', 'tvt', 'TV type switch']]) { const can = r.rows.includes(k); $(id).disabled = !can; $(id).checked = can && r.uses[k] && k !== 'tv'; $(id + 'lab').textContent = name + (!can ? ' (can\'t be moved to the menu in this game)' : r.uses[k] ? ' (this game uses it)' : ' (we saw no effect)'); }
+  $('back').disabled = !r.back; $('back').checked = r.back;
+}
+$('file').addEventListener('change', (e) => { take(e.target.files[0]); e.target.value = ''; });
+for (const n of ['dragover', 'dragleave', 'drop']) document.addEventListener(n, (e) => { e.preventDefault(); $('drop').classList.toggle('over', n === 'dragover'); if (n === 'drop') take(e.dataTransfer.files[0]); });
+let when = 100;
+$('figs').addEventListener('change', (e) => { e.target.dataset.when = ++when; const on = [...document.querySelectorAll('#figs input:checked')].sort((a, b) => a.dataset.when - b.dataset.when); while (on.length > 2) on.shift().checked = false; });
+document.querySelector('main').addEventListener('input', (e) => { if (e.target.id !== 'file') refresh(); });
+
+// --- keeping it and playing it ---
+async function finish() {
+  busy = true; turn++; $('play').disabled = $('save').disabled = true; say('Trying it beside the original...');
+  try { const r = await ask('finish', { want: want() }); if (!r.ok) throw new Error(`That mix of choices goes wrong in this game (${r.why}). Try leaving a switch off the menu.`); return r; }
+  finally { busy = false; $('play').disabled = $('save').disabled = false; }
+}
+$('save').addEventListener('click', async () => {
+  try {
+    const r = await finish(), name = (text().replace(/\n/g, ' ').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'game') + '-title.' + r.ending, a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([r.rom], { type: 'application/octet-stream' })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    if (!playing) await update(); say(`Saved ${name}. It is for you: please don't pass it on.${r.ending !== 'bin' ? ` Keep the .${r.ending} ending: it tells Stella what kind of cartridge this is.` : ''}${r.scheme === '0840' ? ' This one is an "0840" cartridge: see Playing, below.' : ''}`);
+  } catch (e) { if (!playing) await update(); say(e.message, true); }
+});
+function show(on) { playing = on; $('preview').hidden = on; $('tv').hidden = !on; for (const b of ['kselect', 'kreset', 'ksound', 'koff']) $(b).hidden = !on; $('tvnote').textContent = on ? 'Click the screen. Arrow keys and Space.' : 'Your title, running. Choose Play here to try it.'; }
+async function off() { await player.stop(); show(false); }
+$('play').addEventListener('click', async () => {
+  try {
+    const r = await finish(); show(true);
+    player ||= Player.mount({ canvas: $('tv'), keys: $('tube'), worker: blob('worker') });
+    await player.start(r.rom, r); say('Playing. ' + (info.way === 'ready' ? 'If the game waits after the title, press RESET.' : 'Space starts it.')); $('tube').focus(); $('tube').scrollIntoView({ block: 'nearest' });
+  } catch (e) { if (playing) show(false); await update(); say(e.message, true); }
+});
+$('koff').addEventListener('click', async () => { await off(); refresh(true); });
+let loud = true;
+$('ksound').addEventListener('click', () => { loud = !loud; player.sound(loud); $('ksound').textContent = loud ? 'Sound on' : 'Sound off'; $('tube').focus(); });
+for (const [id, way] of [['kreset', 'reset'], ['kselect', 'select']]) {          // held for a tenth of a second at least
+  let since = 0, down = false; const b = $(id);
+  const press = (e) => { e.preventDefault(); if (!down) { down = true; since = Date.now(); player[way](true); } };
+  const lift = () => { if (down) { down = false; setTimeout(() => player[way](false), Math.max(0, 100 - (Date.now() - since))); $('tube').focus(); } };
+  b.addEventListener('pointerdown', press); for (const n of ['pointerup', 'pointerleave', 'keyup']) b.addEventListener(n, lift);
+  b.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') press(e); });
+}
+$('tube').addEventListener('keydown', (e) => { if (playing && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault(); });
+addEventListener('resize', () => { if (playing) player.resize(); });
+
+$('hues').innerHTML = Object.keys(LOOKS).map((n, i) => `<label title="${n}"><input type="radio" name="hue" value="${n}" aria-label="${n}"${i ? '' : ' checked'}><i></i></label>`).join('');
+ask('begin', { part: PART }); refresh(true);
+}
+</script>
+</body>
+</html>
