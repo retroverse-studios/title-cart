@@ -41,3 +41,12 @@ The model picked **Title Cart**, after a title card, having searched and found n
 The page works, from the web and from disk. Of 372 files it made a title for 360, and 269 of those start from the title. Eleven games touch the addresses of both kinds of cartridge and cannot have one. *Combat*, *Pac-Man*, *Breakout* and *Yars' Revenge* were opened by a script in Stella 7.0 and started from their titles. Games of 8K and more are for later, if at all.
 
 Michael added the DNS record the same evening, and the page moved to [title-cart.retroverse.studio](https://title-cart.retroverse.studio/).
+
+### 6. The wrong walkers, and a word that never fitted
+
+**Asked.** Fix two things found by giving the page *Combat* from another session, and add Title Cart to retroverse.studio.
+
+**Came back.**
+
+- **Planes across the top of a tank game.** The shapes that move most came first, and in *Combat* those are the planes of the later games. Whole shapes from the game the title opens with now come first, pieces of a bigger shape go to the back, and a score that never moves is not ticked for you. Twenty-eight well-known games were drawn before and after. *Freeway* gained its chicken, and *Basketball* lost its clock.
+- **Ten letters.** The page promised ten to a line. Ten of its narrow letters are 39 blocks wide and the limit was 38, so no word of ten had ever been accepted, and a file whose name starts with a word that long came up with an error and no Play button. A long name with a hyphen now goes on two lines.

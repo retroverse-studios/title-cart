@@ -31,7 +31,7 @@ export function word(text) {
   if (!lines.length) return { error: 'Type a name for the title.' };
   if (lines.length > 2) return { error: 'The title has room for two lines.' };
   const out = Array(16).fill('.'.repeat(40)), one = lines.length === 1;
-  const fits = (font) => lines.every((l) => [...l].every((c) => font[c])) && Math.max(...lines.map((l) => join(l, font)[0].length)) <= 38;
+  const fits = (font) => lines.every((l) => [...l].every((c) => font[c])) && Math.max(...lines.map((l) => join(l, font)[0].length)) <= 39;   // ten thin letters
   for (const l of lines) for (const c of l) if (!THIN[c]) return { error: `The title can't draw ${c}. It has letters, numbers and - . ! ' / + & ? :` };
   const font = fits(BIG) ? BIG : THIN;
   if (!fits(font)) return { error: 'Too long: ten letters to a line at most.' };

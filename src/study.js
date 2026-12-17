@@ -48,7 +48,7 @@ export function fiddle(s, rnd, i) {              // push everything about, as a 
 
 // --- the figures: what the two players draw, line by line ---
 class Figures {
-  constructor(H) { this.H = H; this.shapes = new Map(); this.last = [[], []]; this.lines = [[], []]; }
+  constructor(H) { this.H = H; this.shapes = new Map(); this.last = [[], []]; this.lines = [[], []]; this.opening = true; }
   line(s) {
     const t = s.tia, y = s.line - s.began;
     for (let p = 0; p < 2; p++) {
@@ -77,13 +77,16 @@ class Figures {
     let r = rows; if (r.length > 32) r = r.filter((_, i) => i % 2 === 0);
     const bits = r.map((q) => (q ? q.v : 0)), key = bits.join(), other = bits.map(flip).join();
     let shape = this.shapes.get(key) ?? this.shapes.get(other);
-    if (!shape) { shape = { bits, colours: r.map((q, i) => (q ?? r.slice(0, i).findLast(Boolean) ?? rows[0]).c), size: rows[0].n === 5 ? 5 : rows[0].n === 7 ? 7 : 0, seen: 0, moved: 0, next: new Map() }; this.shapes.set(key, shape); }
-    shape.seen++;
+    if (!shape) { shape = { bits, colours: r.map((q, i) => (q ?? r.slice(0, i).findLast(Boolean) ?? rows[0]).c), size: rows[0].n === 5 ? 5 : rows[0].n === 7 ? 7 : 0, seen: 0, home: 0, moved: 0, next: new Map() }; this.shapes.set(key, shape); }
+    shape.seen++; if (this.opening) shape.home++;
     return { shape, y, x: rows[0].x };
   }
   // the best of them, each with the frames of its walk
   list(max = 14) {
-    const all = [...this.shapes.values()].filter((s) => s.seen >= 6 && s.bits.filter(Boolean).length >= 4).sort((a, b) => score(b) - score(a)), used = new Set(), out = [];
+    const all = [...this.shapes.values()].filter((s) => s.seen >= 6 && s.bits.filter(Boolean).length >= 4), used = new Set(), out = [];
+    const runs = all.map((s) => [s.bits, s.bits.map(flip)].map((b) => `,${b.join().replace(/^(0,)+|(,0)+$/g, '')},`));
+    all.forEach((s, i) => { s.piece = all.some((t, j) => t.bits.length >= s.bits.length + 2 && t.seen * 10 >= s.seen && runs[j].some((b) => b !== runs[i][0] && b.includes(runs[i][0]))); });
+    all.sort((a, b) => score(b) - score(a));
     for (const s of all) {
       if (used.has(s)) continue;
       const walk = [s]; let at = s;
@@ -101,7 +104,8 @@ class Figures {
   }
 }
 const flip = (v) => { let r = 0; for (let i = 0; i < 8; i++) if (v >> i & 1) r |= 128 >> i; return r; };
-const score = (s) => Math.min(s.moved, 400) * 4 + Math.min(s.seen, 300) + (s.bits.length >= 7 ? 200 : 0);
+// whole pictures from the game the title opens with come first, then the ones that move most
+const score = (s) => (Math.min(s.moved, 400) * 4 + Math.min(s.seen, 300) + (s.bits.length >= 7 ? 200 : 0) + (s.home >= 30 && s.moved >= 10 ? 1600 : 0)) * (s.piece ? 0.2 : 1);
 
 export async function study(rom, { progress = () => {} } = {}) {
   const seen = { rom: new Uint8Array(4096), sites: new Set(), high: false, hot: false, low: false, eco: false, direction: false, again: false, stack: 0xff, entry: (rom[rom.length - 4] | rom[rom.length - 3] << 8) & 0xfff };
@@ -236,7 +240,7 @@ export async function study(rom, { progress = () => {} } = {}) {
   const SWITCH = { left: (q) => q.left(true), right: (q) => q.right(true), tv: (q) => q.mono(true) };
   const bits = { left: 0x40, right: 0x80, tv: 0x08 };
   for (const [i, g] of tries.entries()) {
-    const base = await play(g, i ? 260 : 700, null, true); progress(0.6 + 0.2 * (i + 1) / tries.length);
+    figures.opening = !i; const base = await play(g, i ? 260 : 700, null, true); progress(0.6 + 0.2 * (i + 1) / tries.length);
     if (i < 3) for (const k of Object.keys(SWITCH)) if (!r.uses[k]) {
       const other = await play(g, i ? 260 : 500, SWITCH[k]);
       r.uses[k] = other.some(([h, m], j) => base[j] && (k === 'tv' ? h !== base[j][0] : ALL.filter((b) => m[b] !== base[j][1][b] && (m[b] ^ base[j][1][b]) !== bits[k]).length > 1));

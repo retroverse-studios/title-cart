@@ -183,7 +183,7 @@ const ready = () => info.way === 'play' ? 'Ready. The button on the title starts
 
 // --- a file ---
 function title(name) {                          // a first guess, from the name of the file
-  const words = name.replace(/\.[^.]*$/, '').replace(/[([].*/, '').replace(/ - .*/, '').replace(/_/g, ' ').toUpperCase().split('').filter((c) => GLYPHS.includes(c)).join('').trim().split(/ +/), l = ['', ''];
+  const words = name.replace(/\.[^.]*$/, '').replace(/[([].*/, '').replace(/ - .*/, '').replace(/_/g, ' ').toUpperCase().split('').filter((c) => GLYPHS.includes(c)).join('').trim().split(/ +/).flatMap((w) => (w.length > 10 ? w.split('-').filter(Boolean) : w)), l = ['', ''];
   for (const w of words) { const k = !l[1] && (l[0] + ' ' + w).trim().length <= 10 ? 0 : 1; if ((l[k] + ' ' + w).trim().length > 10) break; l[k] = (l[k] + ' ' + w).trim(); }
   if (!l[0] && !l[1]) l[0] = (words[0] || 'GAME').slice(0, 10); if (words.length === 2 && l[0].includes(' ')) return words; return l;
 }
@@ -206,7 +206,7 @@ async function take(file) {
 }
 function fill() {
   const r = info; $('figs').replaceChildren(...r.figures.map((f, i) => {
-    const l = document.createElement('label'), n = document.createElement('input'), s = document.createElement('span'), c = document.createElement('canvas'); n.type = 'checkbox'; n.value = i; n.checked = i < 2; n.dataset.when = i; n.setAttribute('aria-label', `Figure ${i + 1}`);
+    const l = document.createElement('label'), n = document.createElement('input'), s = document.createElement('span'), c = document.createElement('canvas'); n.type = 'checkbox'; n.value = i; n.checked = !i || i === 1 && (f.moved > 0 || !r.figures[0].moved); n.dataset.when = i; n.setAttribute('aria-label', `Figure ${i + 1}`);
     c.width = 24; c.height = 32; s.append(c); l.append(n, s); let k = 0;
     const draw = () => { const g = c.getContext('2d'), m = f.frames[k++ % f.frames.length], w = 1; g.clearRect(0, 0, 24, 32); m.bits.slice(0, 32).forEach((v, y) => { const q = m.colours[y]; g.fillStyle = colour((q & 15) < 4 ? q & 240 | 4 : q); for (let x = 0; x < 8; x++) if (v >> (7 - x) & 1) g.fillRect(x * 2 + 4, y + (32 - m.bits.length >> 1), 2 * w, 1); }); };
     draw(); if (f.frames.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const t = setInterval(() => (l.isConnected ? draw() : clearInterval(t)), 180); } return l;
