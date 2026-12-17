@@ -16,7 +16,7 @@ Find that note, look at the two projects, and make the tool. "I'm not looking to
 
 ### 2. The name
 
-The model picked **Title Cart**, after a title card, having searched and found no tool using it. Michael has not been asked yet whether he likes it.
+The model picked **Title Cart**, after a title card, having searched and found no tool using it. Asked at the end of the session, Michael kept it: "Title Cart is fine, functional and simple."
 
 ### 3. No file for each game
 
@@ -41,5 +41,3 @@ The model picked **Title Cart**, after a title card, having searched and found n
 The page works, from the web and from disk. Of 372 files it made a title for 360, and 269 of those start from the title. Eleven games touch the addresses of both kinds of cartridge and cannot have one. *Combat*, *Pac-Man*, *Breakout* and *Yars' Revenge* were opened by a script in Stella 7.0 and started from their titles. Games of 8K and more are for later, if at all.
 
 Michael added the DNS record the same evening, and the page moved to [title-cart.retroverse.studio](https://title-cart.retroverse.studio/).
-
-**For Michael.** Is the name right?
