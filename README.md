@@ -2,7 +2,7 @@
 
 Title screens for old **Atari 2600** games, made from your own ROM in your own browser.
 
-**[Open Title Cart](https://retroverse-studios.github.io/title-cart/)**, or download the page from there and run it with your internet switched off.
+**[Open Title Cart](https://title-cart.retroverse.studio/)**, or download the page from there and run it with your internet switched off.
 
 ![The page, with an example title on a television and the choices beside it](site/assets/title.png)
 

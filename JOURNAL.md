@@ -40,4 +40,6 @@ The model picked **Title Cart**, after a title card, having searched and found n
 
 The page works, from the web and from disk. Of 372 files it made a title for 360, and 269 of those start from the title. Eleven games touch the addresses of both kinds of cartridge and cannot have one. *Combat*, *Pac-Man*, *Breakout* and *Yars' Revenge* were opened by a script in Stella 7.0 and started from their titles. Games of 8K and more are for later, if at all.
 
-**For Michael.** Is the name right? The page's own address, `title-cart.retroverse.studio`, needs a DNS record. Until then it is at the GitHub address.
+Michael added the DNS record the same evening, and the page moved to [title-cart.retroverse.studio](https://title-cart.retroverse.studio/).
+
+**For Michael.** Is the name right?
