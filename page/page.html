@@ -260,6 +260,16 @@ addEventListener('resize', () => { if (playing) player.resize(); });
 
 $('hues').innerHTML = Object.keys(LOOKS).map((n, i) => `<label title="${n}"><input type="radio" name="hue" value="${n}" aria-label="${n}"${i ? '' : ' checked'}><i></i></label>`).join('');
 ask('begin', { part: PART }); refresh(true);
+// A game handed over in the link, as Binary to Atari does: #rom=<base64url>&name=<file name>.
+// The part after # stays in the browser; it is never sent to a server.
+{
+  const h = new URLSearchParams(location.hash.slice(1)), r = h.get('rom');
+  if (r) {
+    history.replaceState(null, '', location.pathname + location.search);
+    try { const b = Uint8Array.from(atob(r.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)); take(new File([b], h.get('name') || 'game.bin')); }
+    catch { say('The game in the link could not be read.', true); }
+  }
+}
 }
 </script>
 </body>

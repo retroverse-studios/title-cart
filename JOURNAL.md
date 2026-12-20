@@ -50,3 +50,7 @@ Michael added the DNS record the same evening, and the page moved to [title-cart
 
 - **Planes across the top of a tank game.** The shapes that move most came first, and in *Combat* those are the planes of the later games. Whole shapes from the game the title opens with now come first, pieces of a bigger shape go to the back, and a score that never moves is not ticked for you. Twenty-eight well-known games were drawn before and after. *Freeway* gained its chicken, and *Basketball* lost its clock.
 - **Ten letters.** The page promised ten to a line. Ten of its narrow letters are 39 blocks wide and the limit was 38, so no word of ten had ever been accepted, and a file whose name starts with a word that long came up with an error and no Play button. A long name with a hyphen now goes on two lines.
+
+## 20 December 2026: a game handed over in the link
+
+Binary to Atari can now make a 4K cartridge of a conversion and send it here, so it can have a title. Michael asked for that hand-off. The game travels in the link, after `#rom=`, which the browser keeps to itself and never sends to a server. The page opens it as if the file had been dropped on it, then clears the link so a reload does not open it again. The model tried three such cartridges with `tools/test.mjs` first: all three took a title, and Stella read each saved cartridge as the type the page wrote. The browser test now opens a game from a link.
