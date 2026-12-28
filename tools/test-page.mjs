@@ -19,10 +19,24 @@ must(/8,191 bytes/.test(await c.js('document.querySelector("#which").textContent
 if (rom) {
   const free = '!document.querySelector("#play").disabled || document.querySelector("#msg").classList.contains("bad")', say = () => c.js('document.querySelector("#msg").textContent');
   await c.choose(rom); await c.until('document.querySelector("#rest").disabled && document.querySelector("#file").disabled'); await c.until(`!document.querySelector("#file").disabled && (${free})`); must(/^Ready/.test(await say()), `${path.basename(rom)}: ${await say()}`);
+  // writing the page about how to play brings it up on the television, and leaving it brings the title back. It fills more of the screen than a title does
+  const rows = `(() => { const c = document.querySelector('#preview'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let y = 0; y < c.height; y++) for (let x = 30; x < 60; x++) { const i = (y * c.width + x) * 4; if (d[i] + d[i + 1] + d[i + 2]) { n++; break; } } return n; })()`;
+  if (await c.js('!document.querySelector("#parts input").disabled')) {
+    await c.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+    await c.js(`(() => { const i = [...document.querySelectorAll('#parts input:not(.head)')]; i.forEach((e) => { e.value = 'HOW TO PLAY THIS ONE'; }); i[0].focus(); i[0].dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    must(await c.until(`${rows} >= 90`, 8000), 'the television shows how to play while it is being written'); await c.js('document.querySelector("#l1").focus()'); must(await c.until(`${rows} < 90`, 8000), 'and the title again after that');
+  } else console.log('      (no room in this one for the page about how to play)');
+  if (await c.js('!document.querySelector("#codeline").hidden')) {   // a game with a guide: its QR code is on from the start, shows on the television when ticked, and the line at the foot follows
+    const foot = () => c.js('document.querySelector("#foot").value'), card = `(() => { const c = document.querySelector('#preview'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] > 200 && d[i + 1] > 200 && d[i + 2] > 200; return n / (c.width * c.height); })()`;
+    must(await c.js('document.querySelector("#code").checked') && await foot() === 'DOWN: MANUAL', 'the QR code is on, and the foot of the page says how to reach it'); must(fs.existsSync('site' + new URL(await c.js('document.querySelector("#guide").href')).pathname + 'index.html'), 'its guide is on the site');
+    await c.js('document.querySelector("#code").click()'); must(await foot() === 'SEE MANUAL', 'without the code, the foot says SEE MANUAL'); await c.js('document.querySelector("#code").click()'); must(await c.until(`${card} > .25`, 8000), 'ticked again, the television shows the code');
+    if (process.env.SHOT) await c.shot(process.env.SHOT, true); await c.until('!document.querySelector("#save").disabled');
+  }
   await c.js('document.querySelector("#save").click()'); await c.until('/Saved/.test(document.querySelector("#msg").textContent)'); await c.wait(1000);
   const out = fs.readdirSync(c.saved).filter((f) => !f.startsWith('downloads.html'));   // (a new Chrome fetches that for itself, on a blank page too)
-  must(out.length === 1 && fs.statSync(path.join(c.saved, out[0])).size === 8192, 'it saves an 8K file: ' + out);
+  must(out.length === 1 && !/\.bin$/.test(out[0]) && fs.statSync(path.join(c.saved, out[0])).size === 8192, 'it saves an 8K file: ' + out);
   await c.js('document.querySelector("#play").click()'); must(await c.until('!document.querySelector("#tv").hidden && /Playing/.test(document.querySelector("#msg").textContent)'), 'it plays in the page'); await c.wait(1500);
+  if (process.env.KEEP) fs.copyFileSync(path.join(c.saved, out[0]), process.env.KEEP);
   const bytes = fs.readFileSync(rom); must(!page.includes(bytes.toString('base64').slice(0, 60)), 'the ROM is not in the page');
 } else console.log('      (no ROM in rom/, so the page was not given one)');
 must(await c.js(`fetch('http://127.0.0.1:9/', { method: 'POST', body: 'x' }).then(() => 'sent', (e) => 'stopped')`) === 'stopped' && c.errors.some((e) => /Content Security Policy/.test(e)), 'told to send something, the browser refuses');

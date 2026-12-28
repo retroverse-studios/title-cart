@@ -23,6 +23,7 @@ build/lib.mjs: $(wildcard src/*.js) node_modules
 	tools/rig.sh test-entry.js build/lib.mjs
 
 test: all build/lib.mjs
+	node tools/test-help.mjs
 	node tools/test.mjs rom
 	node tools/test-page.mjs
 

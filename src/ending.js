@@ -15,5 +15,5 @@ export function ending(rom, scheme) {
   const twice = [0, 4096].every((b) => { for (let i = 0; i < 128; i++) if (rom[b + i] !== rom[b + i + 128]) return false; return true; });   // F8 with extra memory
   const same = [...rom.subarray(0, 4096)].every((v, i) => v === rom[4096 + i]);
   const odd = twice || same || SIGNS.some(([s, n]) => times(s) >= n && !(scheme === '0840' && s.includes('0008')));
-  return odd ? (scheme === '0840' ? '084' : 'f8') : 'bin';
+  return odd ? (scheme === '0840' ? '084' : 'f8') : 'a26';   // not .bin: a Mac takes that for an old kind of archive and will not open it in Stella
 }

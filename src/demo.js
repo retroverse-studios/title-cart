@@ -33,6 +33,7 @@ const ROBOT = art(`
 const W = [0x24, 0x3c, 0x3c, 0x3c, 0xd8, 0xd8, 0xd8, 0xd8, 0x2a, 0x96, 0x96, 0x96, 0x0a], R = [0x46, 0x1a, 0x1c, 0x1c, 0x18, 0x06, 0x1c, 0x1a, 0x1a, 0x18, 0x08, 0x08, 0x0a];
 const two = (v) => v.flatMap((x) => [x, x]);
 export const demo = {
+  help: { parts: [{ head: 'WHAT YOU DO', lines: ['CHOOSE A GAME FILE OF', 'YOUR OWN, 2K OR 4K.'] }, { head: 'WHAT IT DOES', lines: ['IT ADDS A TITLE, A MENU', 'AND A PAGE LIKE THIS ONE.'] }, { head: 'THE AIM', lines: ['PLAY WITHOUT HUNTING FOR', 'THE MANUAL.'] }] },
   rom, facts: { sites: [], entry: 0, games: 12, columns: [], times: [], touched: new Uint8Array(4096).fill(1), again: false, pal: false, stack: 0xff },
   figures: [{ frames: WALKER.map((bits) => ({ bits: two(bits), colours: two(W) })), size: 0 }, { frames: ROBOT.map((bits) => ({ bits: two(bits), colours: two(R) })), size: 0 }],
 };

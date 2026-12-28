@@ -54,3 +54,30 @@ Michael added the DNS record the same evening, and the page moved to [title-cart
 ## 20 December 2026: a game handed over in the link
 
 Binary to Atari can now make a 4K cartridge of a conversion and send it here, so it can have a title. Michael asked for that hand-off. The game travels in the link, after `#rom=`, which the browser keeps to itself and never sends to a server. The page opens it as if the file had been dropped on it, then clears the link so a reload does not open it again. The model tried three such cartridges with `tools/test.mjs` first: all three took a title, and Stella read each saved cartridge as the type the page wrote. The browser test now opens a game from a link.
+
+## 28 December 2026: how to play
+
+**Asked.** An audit, and a page of simple help. "We have a title page and can provide a menu option for the hardware switches and provide some basic in-game help." The model for it was the one-page HOW IT WORKS in ESPERON and HEXON, with a pointer to the manual, and the words already there for common old cartridges if the page recognises the ROM.
+
+**Kept from the Fortune Machines.** One page, three parts, a colour for each, down on the title, any press to go back. The third heading became THE AIM, since a game is not *for* anything in the way a fortune is.
+
+**It comes up by itself.** Down is no use to somebody holding a paddle, and *Kaboom!*, *Breakout* and *Warlords* are paddle games. Left alone for about 17 seconds, the title and the page take turns, as arcade machines did.
+
+**Not possible.** Help in the middle of a game. The game uses all 128 bytes of the console's memory, so its place cannot be kept while a page is shown. SELECT goes to the title and ends the game.
+
+**34 games.** Two helpers read the manuals and reported what the switches do, with a link for each. Where a report was unsure, the switch keeps its plain name. *Donkey Kong*'s page is the least certain: Coleco's own manual is only there as pictures, so another version's text was used.
+
+**Mistakes the model made.**
+
+- An instruction put in only to pass the time changed the flag that said whether five rows were done, and the page came out in shreds.
+- The first check of the page said all 68 were wrong by exactly 316 dots. The page was right and the check had the last gap one line too small.
+
+- The words for the page's own example were two dots too wide, which left the example blank. The browser test caught it.
+
+**What the manual knows.** The page decides which switches matter by playing for a few seconds, and it missed *Adventure*'s, among others. If the manual says a switch does something, it now goes on the menu. *Surround* has no room for how to play beside its two switches, and keeps the switches.
+
+**Found by the audit.** *Defender* showed one game of 20 and *Video Pinball* one of 4, because the page watched a byte that counts presses for ever. Both are right now. *Warlords* still shows two of 23.
+
+**A QR code for the manual.** Michael asked whether the foot of the page could lead to a QR code for an online manual. Down shows it and fire goes back, so nobody opens it when they meant to leave. It opens a guide of our own, in our own words, which links to the manual on AtariAge. *Combat* came first, alone, so that he could scan it before the other guides are written. Apple's code reader read all 60 test pictures with the code between about 140 and 475 dots wide, turned, blurred and speckled. No phone or television was used for that. The first build drew three TV lines too many, which the check beside the original caught.
+
+**Scanned.** Michael opened the *Combat* cartridge in Stella and his phone read the code. The trial file would not open at first: it was named `.bin`, which a Mac takes for an old kind of archive. The page had always saved most files that way, and now saves them as `.a26`.

@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; img-src data: blob:; media-src blob:; connect-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Title Cart: title screens for old Atari 2600 games</title>
-<meta name="description" content="Give your own Atari 2600 ROM a title screen, with its own characters walking across it and a menu for the console's switches. It all happens in your browser, and your ROM is never uploaded.">
+<meta name="description" content="Give your own Atari 2600 ROM a title screen, with its own characters walking across it, a menu for the console's switches and a page that says how to play. It all happens in your browser, and your ROM is never uploaded.">
 <meta property="og:title" content="Title Cart">
 <meta property="og:description" content="Title screens for old Atari 2600 games, made from your own ROM in your own browser.">
 <meta property="og:image" content="https://title-cart.retroverse.studio/assets/title.png">
@@ -53,6 +53,7 @@ input[type=text]{width:100%;min-height:44px;font-family:inherit;font-size:17px;f
 #menunote{margin-bottom:12px}#fignote{margin-bottom:10px}.line{border-top:1px solid var(--line);padding:4px 0}.line .pair{padding:2px 0 10px 32px}.line .pair input{min-height:44px;font-size:15px}
 details summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700}
 .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:300px;overflow:auto;padding:4px}.names label{font-size:14px;color:var(--soft)}
+.part{display:block;margin-top:12px}.part input{margin-bottom:6px;font-size:15px}.part input.head{font-size:14px;min-height:36px;height:36px;border-style:dashed}
 .do{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.do button{flex:1 1 150px;min-height:50px}
 .hint{font-size:15px;color:var(--soft);margin:6px 0 0}#msg{margin:12px 0 0;min-height:1.6em;font-weight:600}.bad{color:var(--red)!important}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(26px,4vw,60px)}
@@ -65,7 +66,7 @@ table{border-collapse:collapse;width:100%;max-width:640px}td{padding:9px 14px 9p
 <body>
 <header class="band top"><div class="in">
 <h1>Title Cart</h1>
-<p class="lede">Most early Atari 2600 games had no title screen. They opened straight on the game, and you looked up a number in the manual. Give this page your own ROM and it adds a title, with the game's own characters walking across it and a menu for the console's switches.</p>
+<p class="lede">Most early Atari 2600 games had no title screen. They opened straight on the game, and you looked up a number in the manual. Give this page your own ROM and it adds a title, with the game's own characters walking across it, a menu for the console's switches, and a page that says how to play.</p>
 <div class="two">
 <div class="set">
 <div class="tube" id="tube" tabindex="0" aria-label="The television. While a game is on, it takes the arrow keys and Space."><canvas id="preview" width="160" height="212" role="img" aria-label="The title screen you are making"></canvas><canvas id="tv" hidden></canvas><div class="bar" id="bar"></div></div>
@@ -103,7 +104,17 @@ table{border-collapse:collapse;width:100%;max-width:640px}td{padding:9px 14px 9p
 <div class="line"><label class="check"><input type="checkbox" id="back" checked> <span>SELECT goes back to the title</span></label></div>
 <div class="line" style="padding-top:12px"><label><span class="lab">The line that blinks</span><input type="text" id="begin" maxlength="12" value="FIRE STARTS" autocomplete="off" spellcheck="false"></label><p class="hint">For a paddle game, try RESET STARTS.</p></div>
 
-<h3>5. Play it or keep it</h3>
+<h3>5. How to play</h3>
+<div id="helpbox">
+<p class="hint" id="helpnote">A page behind the title, for when the manual is long gone. Pushing down past the last line of the menu opens it, and it comes up by itself if nobody touches the title. Leave the lines empty for no page.</p>
+<div id="parts"></div>
+<div id="codeline" class="part" hidden><label class="check"><input type="checkbox" id="code"> <span>Down again shows a QR code</span></label><p class="hint" style="margin-top:0">A phone that reads it opens <a id="guide" target="_blank" rel="noopener">our short guide to this game</a>: the controls, the switches, every game on it, and a link to the whole manual. The phone goes online for that. This page does not.</p></div>
+<label class="part"><span class="lab">At the foot, beside FIRE: BACK</span><input type="text" id="foot" maxlength="14" value="SEE MANUAL" autocomplete="off" spellcheck="false"></label>
+<label class="part"><span class="lab">Takes turns with the line that blinks</span><input type="text" id="hint" maxlength="12" value="DOWN: HELP" autocomplete="off" spellcheck="false"></label>
+<p class="hint">Paddles have no down. For a paddle game, leave that last one empty, and the page comes up by itself.</p>
+</div>
+
+<h3>6. Play it or keep it</h3>
 <div class="do" style="margin-top:8px"><button type="button" class="go" id="play">Play here</button><button type="button" id="save">Save the file</button></div>
 </fieldset>
 <p id="msg" role="status">Choose your file first.</p>
@@ -113,12 +124,13 @@ table{border-collapse:collapse;width:100%;max-width:640px}td{padding:9px 14px 9p
 <section class="band"><div class="in cols">
 <div><h2>What it does to the game</h2>
 <p>The title goes in a second 4K bank, so the file becomes an 8K cartridge. The game is the one you gave it. A few of its instructions change, at the places where it starts and where it looks at the console's switches.</p>
-<p>The page knows nothing about your game beforehand. It plays it for a while out of sight, presses SELECT until the first game comes round again, flips the switches to see if anything changes, and notes what the characters look like. Then it makes the new cartridge and plays that beside the original. It only offers you one that begins the same way.</p>
+<p>If yours is one of 34 well-known games, <i>Combat</i>, <i>Pitfall!</i> and <i>Space Invaders</i> among them, the page fills in the title, the menu and how to play. We wrote those words from what the manuals say, and you can change them.</p>
+<p>For the rest, it needs to know nothing about your game. It plays it for a while out of sight, presses SELECT until the first game comes round again, flips the switches to see if anything changes, and notes what the characters look like. Then it makes the new cartridge and plays that beside the original. It only offers you one that begins the same way.</p>
 <h2>What works</h2>
 <!--RESULTS-->
 <p>Games bigger than 4K are not done yet. Their own bank switching gets in the way.</p></div>
 <div><h2>Playing</h2>
-<table><tr><td>On the title</td><td>Up and down move between lines, left and right change them, the button starts</td></tr><tr><td>Here</td><td>Arrow keys and Space. The second player has I, J, K, L and N</td></tr><tr><td>In Stella</td><td>Arrow keys and Space. F2 is RESET and F1 is SELECT. On a Mac laptop, hold Fn as well</td></tr><tr><td>With paddles</td><td>SELECT changes the game and RESET starts it. Here, the mouse turns the paddle and the right arrow is its button</td></tr><tr><td>Real console</td><td>Copy the saved file to a cartridge that takes ROM files, such as a Harmony</td></tr></table>
+<table><tr><td>On the title</td><td>Up and down move between lines, left and right change them, the button starts. Down past the last line shows how to play, and fire goes back. In <i>Combat</i>, down again shows a QR code for a phone</td></tr><tr><td>In the game</td><td>SELECT goes back to the title, where how to play is. The game you were in is lost: an old game uses all the memory the console has, so there is nowhere to keep its place</td></tr><tr><td>Here</td><td>Arrow keys and Space. The second player has I, J, K, L and N</td></tr><tr><td>In Stella</td><td>Arrow keys and Space. F2 is RESET and F1 is SELECT. On a Mac laptop, hold Fn as well</td></tr><tr><td>With paddles</td><td>SELECT changes the game and RESET starts it. Leave the title alone for a quarter of a minute and how to play comes up. Here, the mouse turns the paddle and the right arrow is its button</td></tr><tr><td>Real console</td><td>Copy the saved file to a cartridge that takes ROM files, such as a Harmony</td></tr></table>
 <p style="margin-top:14px">Most come out as F8, the ordinary kind of 8K cartridge. A game that uses the addresses F8 needs comes out as 0840, a rarer kind. Stella knows both, and so does the UnoCart's software. If your cartridge shows nothing for one of those, it may not know 0840.</p>
 <p style="margin-top:14px">The menu starts with the switches as they are set on your console. Once you are playing, the menu's choice is the one that counts.</p>
 <h2>Why there are no games here</h2>
@@ -164,22 +176,29 @@ const ramp = (two) => { const l = LOOKS[hue()]; if ($('solid').checked) return A
 const text = () => [$('l1').value, $('l2').value].map((s) => s.trim()).filter(Boolean).join('\n');
 const picked = () => [...document.querySelectorAll('#figs input:checked')].sort((a, b) => a.dataset.when - b.dataset.when).map((i) => ({ ...info.figures[i.value], turns: $('turns').checked, mirror: $('mirror').checked }));
 const want = () => ({ text: text(), ramp: ramp(text().includes('\n')), figures: info ? picked() : [], rows: info ? [['left', 'left'], ['right', 'right'], ['tv', 'tvt']].filter(([, id]) => $(id).checked).map(([k]) => k) : [], select: $('back').checked,
-  names: [...document.querySelectorAll('#names input')].map((i) => i.value.trim()), words: { start: $('begin').value, left: [$('left0').value, $('left1').value], right: [$('right0').value, $('right1').value], tv: [$('tv0').value, $('tv1').value] } });
+  help: help(), link: known && $('code').checked ? known.link : null, names: [...document.querySelectorAll('#names input')].map((i) => i.value.trim()), words: { start: $('begin').value, help: $('hint').value.trim(), left: [$('left0').value, $('left1').value], right: [$('right0').value, $('right1').value], tv: [$('tv0').value, $('tv1').value] } });
+// the page about how to play: three headings with two lines each, or nothing if all the lines are empty
+const HEADS = ['WHAT YOU DO', 'WHAT IT DOES', 'THE AIM'];
+$('parts').innerHTML = HEADS.map((h, i) => `<fieldset class="part"><legend class="lab" hidden>Part ${i + 1}</legend><input type="text" class="head" maxlength="30" value="${h}" aria-label="Heading ${i + 1}" autocomplete="off" spellcheck="false"><input type="text" maxlength="30" aria-label="${h}, first line" autocomplete="off" spellcheck="false"><input type="text" maxlength="30" aria-label="${h}, second line" autocomplete="off" spellcheck="false"></fieldset>`).join('');
+const boxes = [...document.querySelectorAll('#parts fieldset')].map((f) => [...f.querySelectorAll('input')]);
+const help = () => { const parts = boxes.map(([h, a, b]) => ({ head: h.value.trim(), lines: [a.value.trim(), b.value.trim()] })); return parts.some((p) => p.lines.some(Boolean)) ? { parts, foot: ['FIRE: BACK', $('foot').value.trim()] } : null; };
+const setHelp = (h) => boxes.forEach((b, i) => { b[0].value = h?.parts[i].head ?? HEADS[i]; b[1].value = h?.parts[i].lines[0] ?? ''; b[2].value = h?.parts[i].lines[1] ?? ''; });
 const okay = (t) => [...t.toUpperCase()].every((c) => GLYPHS.includes(c));
 function check(w) {
   if (!w.text) return 'Type a name for the title.';
-  const bad = [w.text.replace('\n', ''), ...w.names, ...Object.values(w.words).flat()].flatMap((t) => [...t.toUpperCase()]).find((c) => !GLYPHS.includes(c));
-  return bad ? `The title can't draw ${bad}. It has letters, numbers and - . ! ' / + & ? :` : '';
+  const bad = [w.text.replace('\n', ''), ...w.names, ...Object.values(w.words).flat(), ...(w.help ? [...w.help.parts.flatMap((p) => [p.head, ...p.lines]), ...w.help.foot] : [])].flatMap((t) => [...t.toUpperCase()]).find((c) => !GLYPHS.includes(c));
+  return bad ? `The title can't draw ${bad}. It has letters, numbers and - . , ! ' / + & ? :` : '';
 }
-let later = null, turn = 0;
+let later = null, turn = 0, reading = '', known = null;      // reading: 'help' or 'code' while the television shows that. known: what we have on this game
 function refresh(now) { clearTimeout(later); later = setTimeout(update, now ? 0 : 250); }
 async function update() {
   const w = want(); wrong = check(w); for (const r of document.querySelectorAll('input[name=hue]')) { const l = LOOKS[r.value]; r.nextElementSibling.style.background = $('solid').checked ? colour(l[6]) : `linear-gradient(${[...l].reverse().map((c, k) => `${colour(c)} ${k * 10}% ${k * 10 + 10}%`).join(',')})`; }
   if (busy) return; const me = ++turn;
-  if (!wrong) try { await (info ? ask('look', { want: w }) : ask('demo', { want: w })); } catch (e) { wrong = e.message === 'full' ? 'That is more than the cartridge can hold. Try fewer names, or one figure.' : e.message; }
+  if (!wrong) try { await (info ? ask('look', { want: w, page: reading }) : ask('demo', { want: w })); } catch (e) { wrong = e.message === 'full' ? 'That is more than the cartridge can hold. Try fewer names, one figure, or no page about how to play.' : e.message; }
   if (me !== turn || busy) return;
   $('play').disabled = $('save').disabled = !!wrong || !info; if (wrong) say(wrong, true); else if (info) say(ready()); else if (!mine) say('Choose your file first.');
 }
+const HELPNOTE = $('helpnote').textContent;
 const ready = () => info.way === 'play' ? 'Ready. The button on the title starts the game.' : info.way === 'ready' ? 'Ready. The button on the title opens the game, and if it waits there, press RESET.' : 'Ready. This one gets a title, and then opens as it always did.';
 
 // --- a file ---
@@ -197,15 +216,23 @@ async function take(file) {
   if (playing) await off();
   if (error) { $('which').textContent = error; $('which').classList.add('bad'); $('drop').classList.remove('ok'); return; }
   mine = rom; fileName = file.name; info = null; busy = true; turn++; $('rest').disabled = true; $('figs').replaceChildren(); $('figopts').hidden = true; $('gameline').hidden = true; $('names').replaceChildren();
-  $('which').classList.remove('bad'); $('which').textContent = file.name; $('drop').classList.add('ok'); [$('l1').value, $('l2').value] = [...title(file.name), ''];
+  $('which').classList.remove('bad'); $('which').textContent = file.name; $('drop').classList.add('ok'); [$('l1').value, $('l2').value] = [...title(file.name), '']; known = null; plain();
   $('file').disabled = true; $('tvnote').textContent = 'Playing your game to see how it works. This takes up to a minute.'; say('Studying the game. You can change the title while you wait.');
+  const k = await ask('know', { bytes: rom }).catch(() => null); if (k) { [$('l1').value, $('l2').value] = [...k.title, '']; setHelp(k.help); known = k; if (k.link) { $('guide').href = 'https://title-cart.retroverse.studio/M/' + k.guide + '/'; if (!k.paddles) $('foot').value = 'DOWN: MANUAL'; } if (k.paddles) { $('begin').value = 'RESET STARTS'; $('hint').value = ''; } for (const id of ['left', 'right']) if (k[id]) [$(id + '1').value, $(id + '0').value] = k[id]; say('We know this one, so its words are filled in. Studying it now. You can change the title while you wait.'); }
   let r; try { r = await ask('study', { bytes: rom, rows: ['left', 'right'] }); } catch (e) { r = { ok: false, why: e.message }; }
   busy = false; $('file').disabled = false; $('bar').style.width = 0;
   if (!r.ok) { $('tvnote').textContent = 'An example, with figures of our own.'; mine = null; await update(); say(r.why === 'clash' ? 'Sorry, this game can\'t have a title. It uses the addresses that both kinds of 8K cartridge need for switching banks.' : `Sorry, this one does not work yet. Every version the page made went wrong when it was tried (${r.why}).`, true); return; }
-  info = r; $('rest').disabled = false; fill(); refresh(true);
+  info = r; $('rest').disabled = false; fill(k);
+  const extra = ['left', 'right'].filter((id) => k?.[id] && !r.uses[id] && $(id).checked);          // on the menu only because the manual says so: the first to go if it is all too much
+  if (extra.length) try { await ask('look', { want: want() }); } catch { for (const id of extra) $(id).checked = false; }
+  refresh(true);
   $('tvnote').textContent = 'Your title, running. Choose Play here to try it.';
 }
-function fill() {
+// every word that belongs to one game, back to how it was
+const FIRST = ['left1', 'left0', 'right1', 'right0', 'tv1', 'tv0', 'begin', 'foot', 'hint'].map((id) => [id, $(id).value]);
+function plain() { $('codeline').hidden = true; $('code').checked = false; for (const [id, v] of FIRST) $(id).value = v; setHelp(null); }
+function fill(old) {
+  const told = old ?? {};                           // a few seconds of play can miss what a switch does, and the manual does not
   const r = info; $('figs').replaceChildren(...r.figures.map((f, i) => {
     const l = document.createElement('label'), n = document.createElement('input'), s = document.createElement('span'), c = document.createElement('canvas'); n.type = 'checkbox'; n.value = i; n.checked = !i || i === 1 && (f.moved > 0 || !r.figures[0].moved); n.dataset.when = i; n.setAttribute('aria-label', `Figure ${i + 1}`);
     c.width = 24; c.height = 32; s.append(c); l.append(n, s); let k = 0;
@@ -215,13 +242,19 @@ function fill() {
   $('figopts').hidden = !r.figures.length; $('fignote').textContent = r.figures.length ? 'These are from your game. Pick up to two, or none.' : 'No figures were found in this game, so the title goes without.';
   $('gameline').hidden = r.games < 2; $('gamecount').textContent = `${r.games} games found with the SELECT switch`;
   $('names').replaceChildren(...(r.games > 1 ? Array.from({ length: r.games }, (_, i) => { const l = document.createElement('label'), n = document.createElement('input'); n.type = 'text'; n.maxLength = 12; l.append(`Game ${i + 1}`, n); return l; }) : []));
-  for (const [k, id, name] of [['left', 'left', 'Left difficulty switch'], ['right', 'right', 'Right difficulty switch'], ['tv', 'tvt', 'TV type switch']]) { const can = r.rows.includes(k); $(id).disabled = !can; $(id).checked = can && r.uses[k] && k !== 'tv'; $(id + 'lab').textContent = name + (!can ? ' (can\'t be moved to the menu in this game)' : r.uses[k] ? ' (this game uses it)' : ' (we saw no effect)'); }
+  for (const [k, id, name] of [['left', 'left', 'Left difficulty switch'], ['right', 'right', 'Right difficulty switch'], ['tv', 'tvt', 'TV type switch']]) { const can = r.rows.includes(k); $(id).disabled = !can; $(id).checked = can && (r.uses[k] && k !== 'tv' || !!told[k]); $(id + 'lab').textContent = name + (!can ? ' (can\'t be moved to the menu in this game)' : r.uses[k] || told[k] ? ' (this game uses it)' : ' (we saw no effect)'); }
+  if (told.names?.length === r.games) [...document.querySelectorAll('#names input')].forEach((n, i) => { n.value = told.names[i]; });
+  $('codeline').hidden = !told.link || !r.help; $('code').checked = !!told.link && r.help;
   $('back').disabled = !r.back; $('back').checked = r.back;
+  for (const i of document.querySelectorAll('#helpbox input')) i.disabled = !r.help; $('helpnote').textContent = r.help ? HELPNOTE : 'This game leaves no room in the cartridge for a page about how to play.';
 }
 $('file').addEventListener('change', (e) => { take(e.target.files[0]); e.target.value = ''; });
 for (const n of ['dragover', 'dragleave', 'drop']) document.addEventListener(n, (e) => { e.preventDefault(); $('drop').classList.toggle('over', n === 'dragover'); if (n === 'drop') take(e.dataTransfer.files[0]); });
 let when = 100;
 $('figs').addEventListener('change', (e) => { e.target.dataset.when = ++when; const on = [...document.querySelectorAll('#figs input:checked')].sort((a, b) => a.dataset.when - b.dataset.when); while (on.length > 2) on.shift().checked = false; });
+// while somebody writes that page, the television shows it
+document.querySelector('main').addEventListener('focusin', (e) => { const now = e.target.id === 'code' && e.target.checked ? 'code' : e.target.closest('#helpbox') ? 'help' : ''; if (now !== reading) { reading = now; if (info && !playing) refresh(true); } });
+$('code').addEventListener('change', () => { const on = $('code').checked, f = $('foot'); reading = on ? 'code' : 'help'; if (f.value.trim().toUpperCase() === (on ? 'SEE MANUAL' : 'DOWN: MANUAL')) f.value = on ? 'DOWN: MANUAL' : 'SEE MANUAL'; });
 document.querySelector('main').addEventListener('input', (e) => { if (e.target.id !== 'file') refresh(); });
 
 // --- keeping it and playing it ---
@@ -234,7 +267,7 @@ $('save').addEventListener('click', async () => {
   try {
     const r = await finish(), name = (text().replace(/\n/g, ' ').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'game') + '-title.' + r.ending, a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([r.rom], { type: 'application/octet-stream' })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    if (!playing) await update(); say(`Saved ${name}. It is for you: please don't pass it on.${r.ending !== 'bin' ? ` Keep the .${r.ending} ending: it tells Stella what kind of cartridge this is.` : ''}${r.scheme === '0840' ? ' This one is an "0840" cartridge: see Playing, below.' : ''}`);
+    if (!playing) await update(); say(`Saved ${name}. It is for you: please don't pass it on.${r.ending !== 'a26' ? ` Keep the .${r.ending} ending: it tells Stella what kind of cartridge this is.` : ''}${r.scheme === '0840' ? ' This one is an "0840" cartridge: see Playing, below.' : ''}`);
   } catch (e) { if (!playing) await update(); say(e.message, true); }
 });
 function show(on) { playing = on; $('preview').hidden = on; $('tv').hidden = !on; for (const b of ['kselect', 'kreset', 'ksound', 'koff']) $(b).hidden = !on; $('tvnote').textContent = on ? 'Click the screen. Arrow keys and Space.' : 'Your title, running. Choose Play here to try it.'; }

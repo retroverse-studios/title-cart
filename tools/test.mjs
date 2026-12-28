@@ -23,7 +23,7 @@ if (isMainThread) {
   await Promise.all(Array.from({ length: Math.max(1, Math.min(files.length, os.cpus().length - 2)) }, () => new Promise((done) => {
     const w = new Worker(new URL(import.meta.url), { workerData: { keep } }), go = () => { if (next < files.length) w.postMessage(files[next++]); else { w.terminate(); done(); } };
     w.on('message', (m) => {
-      add(m.failed ? 'no title' : { play: 'starts from the title', ready: 'opens the game, RESET starts', plain: 'title only' }[m.way]); if (m.back) add('(SELECT goes back)'); if (m.opts?.length) add('(switches on the menu)'); if (m.figures) add('(figures found)');
+      add(m.failed ? 'no title' : { play: 'starts from the title', ready: 'opens the game, RESET starts', plain: 'title only' }[m.way]); if (m.back) add('(SELECT goes back)'); if (m.opts?.length) add('(switches on the menu)'); if (m.figures) add('(figures found)'); if (m.help) add('(room for a page about how to play)');
       let note = ''; if (!m.failed && stella) { const t = execFileSync('stella', ['-rominfo', m.out], { encoding: 'utf8' }).match(/Bankswitch Type:\s+(\S+?)\*? /)?.[1]; if (t !== m.scheme) { note = `  STELLA SAYS ${t}`; add('(Stella mistakes the type)'); wrong++; } }
       console.log(`${m.failed ? 'NO  ' : 'ok  '} ${path.basename(m.file).slice(0, 50).padEnd(50)} ${m.failed ? m.why : `${m.way} ${m.scheme} ${m.games} games ${m.opts.join('+')}`}${note}`); go();
     }); go();

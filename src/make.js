@@ -5,6 +5,8 @@
 // ours. Ours holds the title, the code that starts the game, and one small piece
 // for each place where the game reads the console's switches.
 
+import { qr, strips } from './qr.js';
+
 const HI = (v) => v >> 8 & 255, LO = (v) => v & 255;
 
 // --- drawing words ---
@@ -19,7 +21,7 @@ const THIN = {
   J: '..# ..# ..# #.# ###', K: '#.# #.# ##. #.# #.#', L: '#.. #.. #.. #.. ###', M: '#.# ### ### #.# #.#', N: '##. #.# #.# #.# #.#', O: '### #.# #.# #.# ###', P: '### #.# ### #.. #..', Q: '### #.# #.# ### ..#', R: '### #.# ##. #.# #.#',
   S: '### #.. ### ..# ###', T: '### .#. .#. .#. .#.', U: '#.# #.# #.# #.# ###', V: '#.# #.# #.# #.# .#.', W: '#.# #.# ### ### #.#', X: '#.# #.# .#. #.# #.#', Y: '#.# #.# .#. .#. .#.', Z: '### ..# .#. #.. ###',
   0: '### #.# #.# #.# ###', 1: '.#. ##. .#. .#. ###', 2: '### ..# ### #.. ###', 3: '### ..# ### ..# ###', 4: '#.# #.# ### ..# ..#', 5: '### #.. ### ..# ###', 6: '### #.. ### #.# ###', 7: '### ..# ..# ..# ..#', 8: '### #.# ### #.# ###', 9: '### #.# ### ..# ###',
-  ' ': '... ... ... ... ...', '-': '... ... ### ... ...', '.': '... ... ... ... .#.', '!': '.#. .#. .#. ... .#.', "'": '.#. .#. ... ... ...', '/': '..# ..# .#. #.. #..', '+': '... .#. ### .#. ...', '&': '.#. #.# .#. #.# .##', '?': '### ..# .## ... .#.', ':': '... .#. ... .#. ...' };
+  ' ': '... ... ... ... ...', '-': '... ... ### ... ...', '.': '... ... ... ... .#.', '!': '.#. .#. .#. ... .#.', "'": '.#. .#. ... ... ...', '/': '..# ..# .#. #.. #..', '+': '... .#. ### .#. ...', '&': '.#. #.# .#. #.# .##', '?': '### ..# .## ... .#.', ',': '... ... ... .#. #..', ':': '... .#. ... .#. ...' };
 for (const c in THIN) THIN[c] = THIN[c].split(' ');
 const ORDER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const BIG = Object.fromEntries([...ORDER].map((c, i) => [c, WIDE.map((r) => r[i])])); BIG[' '] = Array(5).fill('..');
@@ -32,7 +34,7 @@ export function word(text) {
   if (lines.length > 2) return { error: 'The title has room for two lines.' };
   const out = Array(16).fill('.'.repeat(40)), one = lines.length === 1;
   const fits = (font) => lines.every((l) => [...l].every((c) => font[c])) && Math.max(...lines.map((l) => join(l, font)[0].length)) <= 39;   // ten thin letters
-  for (const l of lines) for (const c of l) if (!THIN[c]) return { error: `The title can't draw ${c}. It has letters, numbers and - . ! ' / + & ? :` };
+  for (const l of lines) for (const c of l) if (!THIN[c]) return { error: `The title can't draw ${c}. It has letters, numbers and - . , ! ' / + & ? :` };
   const font = fits(BIG) ? BIG : THIN;
   if (!fits(font)) return { error: 'Too long: ten letters to a line at most.' };
   lines.forEach((l, i) => { const pic = join(l, font), left = Math.floor((40 - pic[0].length) / 2), pad = (r) => ('.'.repeat(left) + r).padEnd(40, '.');
@@ -48,6 +50,23 @@ export function small(text) {
   const t = text.toUpperCase().slice(0, 12), pic = t ? join(t, THIN) : Array(5).fill(''), left = Math.max(0, Math.floor((48 - pic[0].length) / 2)), out = [];
   for (let c = 0; c < 6; c++) for (let r = 4; r >= 0; r--) { const b = ('.'.repeat(left) + pic[r]).padEnd(48, '.').slice(c * 8, c * 8 + 8); out.push(parseInt(b.replace(/#/g, '1').replace(/\./g, '0'), 2)); }
   return out;
+}
+
+// --- how to play: ten lines of words, 96 dots across ---
+// The same small letters, less the empty dots beside the thin ones, so a line holds 24 or a few more
+const TRIM = Object.fromEntries(Object.entries(THIN).map(([c, rows]) => { if (!/[.,!':]/.test(c)) return [c, c === ' ' ? Array(5).fill('..') : rows]; const lit = [0, 1, 2].filter((i) => rows.some((r) => r[i] === '#')); return [c, rows.map((r) => r.slice(lit[0], lit.at(-1) + 1))]; }));
+export const HELP_WIDE = 96, INKS = [0x1a, 0x1e, 0x9a, 0x9e, 0xca, 0xce, 0x0a];      // yellow, blue and green, each a heading and its two lines, and the line at the foot
+export const dots = (t) => (t ? join(t.toUpperCase(), TRIM)[0].length : 0);
+// help: { parts: [{ head, lines: [a, b] } three times], foot: [left, right] }. Twelve strips of fifty bytes, from the bottom, and ten colours
+export function helpPage(help, inks = INKS) {
+  const lines = [...[0, 1, 2].flatMap((i) => { const p = help.parts[i] ?? {}; return [p.head, p.lines?.[0], p.lines?.[1]].map((t) => [t ?? '', '']); }), [help.foot?.[0] ?? 'FIRE: BACK', help.foot?.[1] ?? 'SEE MANUAL']], rows = [];
+  for (const [a, b] of lines) {
+    if (dots(a) > HELP_WIDE || (b && dots(a) + dots(b) + 4 > HELP_WIDE)) throw new Error(`"${a}${b && ' '}${b}" is too long for a line of the how to play page.`);
+    const l = a ? join(a.toUpperCase(), TRIM) : Array(5).fill(''), r = b ? join(b.toUpperCase(), TRIM) : Array(5).fill('');
+    for (let k = 0; k < 5; k++) rows.push(l[k].padEnd(HELP_WIDE - r[k].length, '.') + r[k]);
+  }
+  rows.reverse();
+  return { strips: Array.from({ length: 12 }, (_, c) => rows.map((r) => parseInt(r.slice(c * 8, c * 8 + 8).replace(/#/g, '1').replace(/\./g, '0'), 2))), ink: [0, 1, 1, 2, 3, 3, 4, 5, 5, 6].map((i) => inks[i]).reverse() };
 }
 
 // --- a very small assembler: bytes, labels and nothing else ---
@@ -87,7 +106,8 @@ export function places(rom, facts) {
 
 /*
   want: { text, ramp (16 colours from the bottom), figures: [{ frames, size, turns, mirror }], rows: ['left','right','tv'],
-          names: [...], words: { start, left: [B, A], ... }, select: go back to the title, menu: bool, colours: [bright, dull, hint], begin: {} }
+          names: [...], words: { start, help, left: [B, A], ... }, select: go back to the title, menu: bool, colours: [bright, dull, hint], begin: {},
+          help: the page about how to play (see helpPage), or nothing, inks: its colours, link: an address for the QR code behind that page }
   Returns { rom, scheme, way } or throws.
 */
 export function make(rom, facts, want, part) {
@@ -135,13 +155,15 @@ function build(rom, facts, want, part) {
 
   // 2. the title, in the first of its places that keeps clear of those
   const went = new Map();                       // page of the title -> page of the bank
-  for (const [from, len] of [...part.pieces].sort((x, y) => y[1] - x[1])) {
+  // the last two pieces draw the page about how to play and the QR code, and stay out if there is none
+  const help = want.help ? helpPage(want.help, want.inks) : null, code = help && want.link ? strips(qr(want.link)) : null;
+  for (const [from, len] of part.pieces.slice(0, code ? 10 : help ? 9 : 8).sort((x, y) => y[1] - x[1])) {
     let p = 0; while (p < 16 && !room(p << 8, len)) p++; if (p === 16) throw new Error('crowded');
     for (let k = 0; k << 8 < len; k++) went.set((from >> 8) + k, p + k);
     const bytes = [...part.code.subarray(from, from + len)]; claim(p << 8, bytes);
   }
   const S = (n) => went.get(part.sym[n] >> 8) << 8 | (part.sym[n] & 255);
-  for (const i of part.moves) ours[went.get(i >> 8) << 8 | (i & 255)] = 0xf0 | went.get(part.code[i] - 0xf0);
+  for (const i of part.moves) if (went.has(i >> 8)) ours[went.get(i >> 8) << 8 | (i & 255)] = 0xf0 | (went.get(part.code[i] - 0xf0) ?? 0);
   const set = (n, v) => [v].flat().forEach((x, i) => { ours[S(n) + i] = x; }), point = (n, a, off = 1) => { ours[S(n) + off] = LO(a); ours[S(n) + off + 1] = HI(a); };
   const title = 0xf000 | S('Title');
   ours[0xffc] = LO(title); ours[0xffd] = HI(title); ours[0xffe] = LO(title); ours[0xfff] = HI(title);
@@ -166,8 +188,8 @@ function build(rom, facts, want, part) {
   set('Frames', frames - 1); set('Apart', gap); set('FarEnd', Math.max(2, 158 - gap - wide(figs[0])));
 
   // 4. the menu
-  const W = { start: 'FIRE STARTS', left: ['LEFT B', 'LEFT A'], right: ['RIGHT B', 'RIGHT A'], tv: ['B-W', 'COLOR'], ...want.words };
-  const lines = [W.start, ...(opts.includes('left') ? W.left : ['', '']), ...(opts.includes('right') ? W.right : ['', '']), ...(opts.includes('tv') ? W.tv : ['', '']), ''];
+  const W = { start: 'FIRE STARTS', help: 'DOWN: HELP', left: ['LEFT B', 'LEFT A'], right: ['RIGHT B', 'RIGHT A'], tv: ['B-W', 'COLOR'], ...want.words };
+  const lines = [W.start, ...(opts.includes('left') ? W.left : ['', '']), ...(opts.includes('right') ? W.right : ['', '']), ...(opts.includes('tv') ? W.tv : ['', '']), '', help ? W.help : ''];
   const kept = new Map(), text = (t) => { if (!kept.has(t)) kept.set(t, store(small(t), true)); return kept.get(t); };
   const placed = lines.map(text); set('WordLo', placed.map(LO)); set('WordHi', placed.map(HI));
   const named = games > 1 && (want.names ?? []).some(Boolean);
@@ -178,6 +200,9 @@ function build(rom, facts, want, part) {
   set('Most', [games, opts.includes('left') ? 2 : 0, opts.includes('right') ? 2 : 0, opts.includes('tv') ? 2 : 0]);
   set('Start', [Math.min(want.begin?.game ?? 0, games - 1), want.begin?.left ?? 255, want.begin?.right ?? 255, want.begin?.tv ?? 255]);
   set('Bright', want.colours?.[0] ?? 0x0e); set('Dull', want.colours?.[1] ?? 0x98); set('Hint', want.colours?.[2] ?? 0x2a);
+  set('HasHelp', help ? 1 : 0); set('Shows', code ? 3 : 2); set('Hinted', help && W.help ? 1 : 0);
+  if (help) { set('Ink', help.ink); help.strips.forEach((b, i) => point('H_' + i, store(b, true))); }
+  if (code) code.forEach((b, i) => point('Q_' + i, store(b, true)));
   // TV lines: 262 for NTSC, 312 for PAL
   set('Top', facts.pal ? 68 : 43); set('Bottom', facts.pal ? 36 : 37); set('Extra', facts.pal ? 2 : 1);
 
@@ -266,7 +291,7 @@ function build(rom, facts, want, part) {
   const out = new Uint8Array(8192);
   // emulators and cartridges know this scheme by these bytes, twice, and Stella needs the gap
   if (eco) { const at = find(9); claim(at, [0x0c, 0x00, 0x08, 0x4c, 0xea, 0x0c, 0x00, 0x08, 0x4c]); out.set(ours); out.set(game, 4096); } else { out.set(game); out.set(ours, 4096); }
-  return { rom: out, scheme: eco ? '0840' : 'F8', way, games, opts, back: back && changed > 0, changed, free: used.reduce((n, v) => n + !v, 0) };
+  return { rom: out, scheme: eco ? '0840' : 'F8', way, games, opts, back: back && changed > 0, help: !!help, code: !!code, moments: want.moments, changed, free: used.reduce((n, v) => n + !v, 0) };
 }
 const stand2 = (col) => { const v = [...col]; while (v.length < 32) v.push(0); return v; };
 const game0 = (rom, at) => rom[at % rom.length];

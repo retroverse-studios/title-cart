@@ -197,6 +197,11 @@ export async function study(rom, { progress = () => {} } = {}) {
           if (all.length) { const most = [...all].sort((x, y) => n(y[1]) - n(x[1]) || y[1] - x[1])[0][1]; round = all.map((p) => p[1]).filter((p) => p % most === 0).reduce((x, y) => x * y / gcd(x, y), most); if (round > 12) round = most; by = all.filter((p) => round % p[1] === 0).map((p) => p[0]); break; }
         }
       }
+      if (!round) {                              // it watched something that goes up at every press and never comes round. So: the longest pattern that repeats
+        const per = (k) => { for (let p = 2; 2 * p + 3 <= states.length; p++) { let ok = true; for (let i = 3; i + p < states.length && ok; i++) ok = states[i][k] === states[i + p][k]; if (ok) return p; } return 0; };
+        const all = K.filter((k) => states.length > 6 && states.some((m, i) => i > 3 && m[k] !== states[3][k])).map((k) => [k, per(k)]).filter((p) => p[1]);
+        round = Math.max(0, ...all.map((p) => p[1])); by = all.filter((p) => p[1] === round).map((p) => p[0]);
+      }
       if (round > 1 && round <= 130) {
         // where in the round the game it opens with comes
         const n = states.length; let j = -1; for (let i = n - 1; i >= Math.max(0, n - round); i--) if (by.every((k) => states[i][k] === ram0[k])) { j = i; break; }

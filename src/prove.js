@@ -3,7 +3,7 @@ import { rig } from './rig.js';
 import { fiddle, random } from './study.js';
 import { make } from './make.js';
 
-const ALL = [...Array(128).keys()];
+const ALL = [...Array(128).keys()], HELP = 0x2e;     // where title.asm keeps whether that page is showing
 
 // A picture as its upright edges: where a dot differs from the one to its left. Colours that
 // cycle make no difference to it, and a sprite in the wrong place does.
@@ -30,6 +30,10 @@ export async function prove(rom, facts, made) {
   for (const g of games) {
     const s = await rig(made.rom, { pal: facts.pal, scheme: made.scheme }); s.run(6 + g);
     for (let i = 0; i < 30; i++) { s.step(); if (s.last !== want || s.crashed) return bad(`the title has ${s.last} lines`); }
+    if (g === games[0] && made.help) {             // the page about how to play, and the code behind it, there and back
+      for (const [n, what] of made.code ? [[3, 'QR code'], [1, 'page about how to play']] : [[1, 'page about how to play']]) { s.pia.ram[HELP] = n; for (let i = 0; i < 12; i++) { s.step(); if (s.last !== want || s.crashed) return bad(`the ${what} has ${s.last} lines`); } }
+      s.stick(0, 'U'); s.run(3); s.stick(0, ''); s.run(3); if (s.pia.ram[HELP] || s.last !== want) return bad('the page about how to play does not go back');
+    }
     s.pia.ram[0] = g; s.run(2); s.stick(0, 'F'); s.run(3); s.stick(0, '');
     const a = await original(rom, facts, g, 0, START, made.way), b = await original(rom, facts, g, 23, START, made.way);
     // ours began a frame or so earlier or later, so find the moment that matches best

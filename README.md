@@ -11,8 +11,13 @@ Most early 2600 games opened straight on the game, and you picked a variation by
 - **a title**, in your words and colours
 - **the game's own characters** walking across it, which the page finds by playing the game
 - **a menu** for the console's switches: the game number (SELECT), the two difficulty switches and the TV type switch, for the ones the game uses
+- **how to play**, one page behind the title: what you do, what it does, the aim, and a nudge towards the manual
+
+![How to play, in three parts, yellow, blue and green, and a line at the foot: fire goes back, see the manual](site/assets/how-to-play.png)
 
 It changes nothing about how the game plays. You can play the result in the page or save it as an 8K file.
+
+It recognises 34 well-known games, *Combat*, *Adventure*, *Pitfall!* and *Space Invaders* among them, and fills in the title, what the switches do, the names of the games and how to play. For any other game you type your own.
 
 **Your ROM stays on your computer.** There is no upload and no server. The page is one file, and it carries a rule that makes the browser refuse to send anything. `make test` checks that the refusal works.
 
@@ -35,7 +40,7 @@ There are no games here, and no changed ones. Please keep the files you make to 
 
 ## Playing
 
-On the title, up and down move between lines, left and right change them, and the button starts. In the game, SELECT goes back to the title.
+On the title, up and down move between lines, left and right change them, and the button starts. Down past the last line shows how to play, and any press goes back. It also comes up by itself when nobody touches the title, which is how paddle players reach it. For *Combat*, down again shows a QR code: a phone that reads it opens [a short guide](https://title-cart.retroverse.studio/M/COMBAT/) with the controls, the switches, all 27 games and a link to the manual. The other games have no guide yet. In the game, SELECT goes back to the title and ends the game you were in.
 
 In Stella, the arrow keys and Space are the joystick, F2 is RESET and F1 is SELECT. On a Mac laptop, hold Fn as well.
 
@@ -56,6 +61,7 @@ make serve    # http://localhost:8600
 | [`src/study.js`](src/study.js) | Plays the game and takes notes |
 | [`src/make.js`](src/make.js) | Makes the cartridge |
 | [`src/prove.js`](src/prove.js) | Plays it beside the original |
+| [`src/known.js`](src/known.js) | The words for the games it recognises. To add one, start here |
 | [`page/page.html`](page/page.html) | The page. `site/` is built from it |
 | [`JOURNAL.md`](JOURNAL.md) | What was asked, tried and decided |
 
