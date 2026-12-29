@@ -90,4 +90,4 @@ Binary to Atari can now make a 4K cartridge of a conversion and send it here, so
 
 **The code without the page.** *Surround* has no room for how to play, and does have room for a code, so down can go straight there. *Air-Sea Battle* and *Space Invaders* are too full for both as they are filled in.
 
-**Scanned.** Michael's phone read the larger code from Stella, and it opened.
+**Scanned.** Michael's phone read the larger code from Stella.
