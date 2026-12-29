@@ -20,7 +20,7 @@ The page runs the game with no picture or sound, several hundred frames a second
 
 ## 2. Make ([`src/make.js`](../src/make.js))
 
-The result has two banks of 4K. One is the game. The other holds the title ([`src/title.asm`](../src/title.asm)) and small pieces of code written for this game.
+The result has two banks of 4K, or four when that is not enough (see *Two sizes* below). One is the game. The other holds the title ([`src/title.asm`](../src/title.asm)) and small pieces of code written for this game.
 
 **The switches.** Each instruction that reads `$282` is three bytes long. So is an instruction that changes banks. The page puts one in the other's place. The game steps into our bank at the next address, where a piece of code reads the real switches, puts in the choices from the menu, and steps back with the answer. Nothing in the game moves, and the rest of it is untouched.
 
@@ -44,6 +44,10 @@ The smaller one that fits is used. An address short enough also gets the tougher
 Our own guides' addresses are in capitals because they pack smaller. They point at our site and not at AtariAge, because a saved cartridge cannot be changed: if a manual moves, the guide's link can be put right. So a guide at `site/M/` may be rewritten but never moved.
 
 **A person's own link** ([`src/link.js`](../src/link.js)) has to be `https`, name a real site, hold no user name or password, and fit. It goes in the code as it is and does not pass through our site, so no address of ours can be made to open somebody else's page. The page names the site it opens. A link that hands a game to Title Cart cannot bring an address for the code with it.
+
+**Two sizes.** Everything goes in 8K if it fits. If not, and the game allows it, the cartridge is 16K, the kind called F6: the title, then a bank with how to play and the QR code, then the game, then the title again. The game and the title change places exactly as they do in 8K. The title is there twice because consoles and emulators do not all start in the same bank. To show a page, the title's bank steps across to the pages' bank for the length of the picture and back again.
+
+A 16K cartridge changes banks when anything touches `$FFF6` to `$FFF9`. A game that uses one of those addresses itself would change banks by accident, so it stays at 8K. Of the 74 games this was tried on, 47 could be 16K and 27 could not. When something does not fit, the page takes each thing out in turn, and then two at a time, to find what has to go.
 
 **The name of the file.** Emulators guess an 8K file's kind from bytes the other kinds often contain, and some games hold those by chance. [`src/ending.js`](../src/ending.js) looks for them. A file that would be mistaken is saved as `.f8` or `.084`. The rest are saved as `.a26`, not `.bin`, because a Mac takes `.bin` for an old kind of archive and does not open it in Stella. The bytes to look for are those published in the sources of Stella and of the UnoCart.
 

@@ -329,6 +329,7 @@ M_Row stx ROW
 Low
     lda #2
     sta VBLANK
+    sta WSYNC           ; the timer is always set at the same place on a line, wherever we came from
     ldx Extra
 F_Low
     lda Bottom

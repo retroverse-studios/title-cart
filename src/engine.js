@@ -3,7 +3,7 @@
 import * as palette from '6502.ts/lib/machine/stella/tia/palette';
 import { rig, hooks } from './rig.js';
 import { study } from './study.js';
-import { make, word, okSmall, INKS } from './make.js';
+import { make, grows, tight, word, okSmall, INKS } from './make.js';
 import { known, guideAt, HEADS, FULL } from './known.js';
 import { prove, best } from './prove.js';
 import { ending } from './ending.js';
@@ -30,8 +30,16 @@ const stop = () => { screen = null; clearTimeout(timer); };
 // the address for the QR code: one of our guides, or a person's own, looked at again here
 const address = (l) => { if (!l || l.own === undefined) return l ? guideAt(l.guide) : null; const o = ownLink(l.own); if (o.error) throw new Error(o.error); return o.url; };
 const WORST = 'https://example.com/'.padEnd(LONGEST, 'a');
-const build = (want) => make(rom, facts, { ...dress(want), way: plan.way, select: want.select && plan.back, help: plan.help ? want.help : null, link: plan.code ? address(want.link) : null, rows: want.rows.filter((k) => plan.rows.includes(k)) }, part);
-const name = (m) => [m.way, m.back, m.help, m.code, m.opts.join()].join();
+const build = (want, size = want.size, tries) => make(rom, facts, { ...dress(want), way: plan.way, select: want.select && plan.back, help: plan.help ? want.help : null, link: plan.code ? address(want.link) : null, rows: want.rows.filter((k) => plan.rows.includes(k)), size, tries }, part);
+const attempt = (...a) => { try { return build(...a); } catch (e) { if (tight(e)) return null; throw e; } };
+// what would have to go for the rest to fit in 8K: one thing if that is enough, or two
+function spare(want) {
+  const can = { code: want.link && ((w) => ({ ...w, link: null })), help: want.help && ((w) => ({ ...w, help: null })), names: want.names?.some(Boolean) && ((w) => ({ ...w, names: [] })), figure: want.figures.length > 1 && ((w) => ({ ...w, figures: w.figures.slice(0, 1) })) };
+  for (const k of want.rows) can[k] = (w) => ({ ...w, rows: w.rows.filter((r) => r !== k) });
+  const keys = Object.keys(can).filter((k) => can[k]), fits = (l) => attempt(l.reduce((w, k) => can[k](w), want), 8, [1]), one = keys.filter((k) => fits([k]));
+  if (one.length) return one.map((k) => [k]); for (const [i, a] of keys.entries()) for (const b of keys.slice(i + 1)) if (fits([a, b])) return [[a, b]]; return [];
+}
+const name = (m) => [m.scheme, m.way, m.back, m.help, m.code, m.opts.join()].join();
 
 const JOBS = {
   async begin(o) { part = { ...o.part, code: Uint8Array.from(atob(o.part.code), (c) => c.charCodeAt(0)) }; },
@@ -54,10 +62,15 @@ const JOBS = {
       // no room for that page may still leave room for the code alone
       let code = b.help; if (!code) { const c = await go(null, WORST); code = !c.failed && c.tried.length <= b.tried.length; }
       plan = { code, way: b.way, back: b.back, rows: b.opts.length ? all : [], help: b.help }; proven.add(name(b));
-      return { ok: true, way: b.way, back: b.back, rows: plan.rows, help: plan.help, code: plan.code, uses: f.uses, games: b.way === 'plain' ? 1 : f.games, figures: f.figures, pal: f.pal, scheme: b.scheme };
+      return { ok: true, way: b.way, back: b.back, rows: plan.rows, help: plan.help, code: plan.code, can16: grows(f), uses: f.uses, games: b.way === 'plain' ? 1 : f.games, figures: f.figures, pal: f.pal, scheme: b.scheme };
     } finally { hooks.frame = null; }
   },
-  async look({ want, page }) { const m = build(want); await show(m, facts.pal, page); return { free: m.free }; },
+  // draws it, and says what it comes to in each size of cartridge
+  async look({ want, page }) {
+    const small = attempt(want, 8), big = grows(facts) ? attempt(want, 16) : null, m = want.size === 8 ? small : want.size === 16 ? big : small ?? big;
+    if (m) await show(m, facts.pal, page);
+    return { size: m?.size ?? 0, fits: !!small, fits16: !!big, can16: grows(facts), starts: small?.starts ?? 0, starts16: big?.starts ?? 0, spare: small ? [] : spare(want) };
+  },
   // the cartridge itself, tried against the original first if this mix of choices has not been
   async finish({ want }) {
     stop(); const m = build(want);

@@ -20,7 +20,7 @@ window.Player = {
     });
     return {
       async start(rom, { pal, scheme }) {
-        const state = await s.run(rom, pal ? 'pal' : 'ntsc', { cartridgeType: scheme === '0840' ? 'bankswitch_8k_econobanking' : 'bankswitch_8k_F8' });
+        const state = await s.run(rom, pal ? 'pal' : 'ntsc', { cartridgeType: scheme === 'F6' ? 'bankswitch_16k_F6' : scheme === '0840' ? 'bankswitch_8k_econobanking' : 'bankswitch_8k_F8' });
         if (state === 'error') throw s.lastError() || new Error('it gave no reason');
         s.resize();
       },

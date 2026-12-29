@@ -14,7 +14,7 @@ export const W = 160;
 export const hooks = { frame: null };             // the page looks in on the work through this
 
 export async function rig(rom, { pal = false, scheme = 'F8' } = {}) {
-  const type = rom.length === 2048 ? Type.vanilla_2k : rom.length === 4096 ? Type.vanilla_4k : scheme === '0840' ? Type.bankswitch_8k_econobanking : Type.bankswitch_8k_F8;
+  const type = rom.length === 2048 ? Type.vanilla_2k : rom.length === 4096 ? Type.vanilla_4k : rom.length === 16384 ? Type.bankswitch_16k_F6 : scheme === '0840' ? Type.bankswitch_8k_econobanking : Type.bankswitch_8k_F8;
   const cart = await new Factory().createCartridge(Uint8Array.from(rom), type);
   const config = Config.create({ tvMode: pal ? 1 : 0, randomSeed: 1, enableAudio: false, emulatePaddles: true });
   const board = new Board(config, cart), bus = board.getBus(), cpu = board.getCpu(), tia = board.getVideoOutput(), pia = board._pia;

@@ -1,8 +1,8 @@
 // Joins a person's own ROM to the title and makes one 8K cartridge of them.
 // Runs in the page, and in Node for the tests. It holds nothing of any game.
 //
-// The cartridge has two banks of 4K: the game, as it was but for a few bytes, and
-// ours. Ours holds the title, the code that starts the game, and one small piece
+// The cartridge has two banks of 4K, or four (see below): the game, as it was but for a few
+// bytes, and ours. Ours holds the title, the code that starts the game, and one small piece
 // for each place where the game reads the console's switches.
 
 import { qr, strips } from './qr.js';
@@ -107,30 +107,54 @@ export function places(rom, facts) {
 /*
   want: { text, ramp (16 colours from the bottom), figures: [{ frames, size, turns, mirror }], rows: ['left','right','tv'],
           names: [...], words: { start, help, left: [B, A], ... }, select: go back to the title, menu: bool, colours: [bright, dull, hint], begin: {},
-          help: the page about how to play (see helpPage), or nothing, inks: its colours, link: an address for the QR code behind that page, or in its place }
+          help: the page about how to play (see helpPage), or nothing, inks: its colours, link: an address for the QR code behind that page, or in its place,
+          size: 8 or 16 (K), or nothing for 8 if it all fits and 16 if not }
   Returns { rom, scheme, way } or throws.
 */
 export function make(rom, facts, want, part) {
-  let why; for (const moments of [16, 8, 4, 2, 1]) try { return build(rom, facts, { ...want, moments }, part); } catch (e) { if (e.message !== 'full') throw e; why = e; }
+  let why; const sizes = want.size ? [want.size] : grows(facts) ? [8, 16] : [8];
+  for (const size of sizes) for (const moments of want.tries ?? [16, 8, 4, 2, 1]) try { return build(rom, facts, { ...want, size, moments }, part); } catch (e) { why = e; if (e.message === 'full') continue; if (tight(e)) break; throw e; }
   throw why;
+}
+// too much for the cartridge, as against something wrong with the game or the words
+export const tight = (e) => e.message === 'full' || e.message === 'crowded';
+// 16K has four banks and four addresses to change them, $FFF6 to $FFF9. A game that uses any of those itself would change banks by accident
+export const grows = (facts) => !facts.high && !facts.low;
+// one bank of ours, and what is where in it
+function bank(part) {
+  const bytes = new Uint8Array(4096).fill(0xff), used = new Uint8Array(4096), went = new Map(), tables = new Map(); used.fill(1, 0xff4);      // went: page of the title -> page of the bank
+  const claim = (at, list) => { for (let i = 0; i < list.length; i++) { if (at + i >= 0xff4 || used[at + i]) throw new Error('crowded'); } list.forEach((v, i) => { bytes[at + i] = v; used[at + i] = 1; }); };
+  const room = (at, n) => { for (let i = 0; i < n; i++) if (at + i >= 0xff4 || used[at + i]) return false; return true; };
+  // the first place with room. With `one`, all of it in one page
+  const find = (n, one) => { for (let at = 0; at + n <= 0xff4; at++) { if (one && (at & 255) + n > 256) continue; if (room(at, n)) return at; } throw new Error('full'); };
+  const store = (list, one) => { const key = list.join() + !!one; if (!tables.has(key)) { const at = find(list.length, one); claim(at, list); tables.set(key, 0xf000 | at); } return tables.get(key); };
+  // pieces of title.asm, by number, each on any page with room
+  const put = (which) => {
+    for (const [from, len] of which.map((i) => part.pieces[i]).sort((x, y) => y[1] - x[1])) {
+      let p = 0; while (p < 16 && !room(p << 8, len)) p++; if (p === 16) throw new Error('crowded');
+      for (let k = 0; k << 8 < len; k++) went.set((from >> 8) + k, p + k);
+      claim(p << 8, [...part.code.subarray(from, from + len)]);
+    }
+    for (const i of part.moves) if (went.has(i >> 8)) bytes[went.get(i >> 8) << 8 | (i & 255)] = 0xf0 | (went.get(part.code[i] - 0xf0) ?? 0);
+  };
+  const S = (n) => went.get(part.sym[n] >> 8) << 8 | (part.sym[n] & 255);
+  const set = (n, v) => [v].flat().forEach((x, i) => { bytes[S(n) + i] = x; }), point = (n, a, off = 1) => { bytes[S(n) + off] = LO(a); bytes[S(n) + off + 1] = HI(a); };
+  // every jump to a label goes to this address instead
+  const aim = (n, a) => { for (const i of part.moves) if (went.has(i >> 8) && part.code[i - 2] === 0x4c && part.code[i - 1] === (part.sym[n] & 255) && part.code[i] === (0xf0 | part.sym[n] >> 8)) { const at = went.get(i >> 8) << 8 | (i & 255); bytes[at - 1] = LO(a); bytes[at] = HI(a); } };
+  return { bytes, used, claim, room, find, store, put, S, set, point, aim };
 }
 function build(rom, facts, want, part) {
   // F8 if the game keeps clear of its addresses, 0840 if not, and if it uses those too then F8 again unless it touched the very two
+  const big = want.size === 16; if (big && !grows(facts)) throw new Error('no16');
   const eco = want.scheme ? want.scheme === '0840' : (facts.high || facts.low) && !(facts.eco && !facts.hot && !facts.low);
   if (eco && facts.eco) throw new Error('clash');
   const toGame = eco ? [0x0c, 0x40, 0x08] : [0x8d, 0xf8, 0xff], toOurs = eco ? [0x0c, 0x00, 0x08] : [0x8d, 0xf9, 0xff];
   const game = new Uint8Array(4096); for (let i = 0; i < 4096; i++) game[i] = rom[i % rom.length];
-  const ours = new Uint8Array(4096).fill(0xff), used = new Uint8Array(4096); used.fill(1, 0xff4);
   const way = want.way ?? (facts.resume ? (facts.starts ? 'play' : 'ready') : 'plain');
   const games = want.showGames ?? (way === 'plain' || want.menu === false ? 1 : facts.games);
   const spots = places(rom, facts), opts = facts.direction ? [] : (want.rows ?? []).filter((k) => OPTIONS[k]);
   const back = want.select !== false && spots.list.length > 0, touch = opts.length > 0 || back;
-  const claim = (at, bytes) => { for (let i = 0; i < bytes.length; i++) { if (at + i >= 0xff4 || used[at + i]) throw new Error('crowded'); } bytes.forEach((v, i) => { ours[at + i] = v; used[at + i] = 1; }); };
-  const room = (at, n) => { for (let i = 0; i < n; i++) if (at + i >= 0xff4 || used[at + i]) return false; return true; };
-  // the first place with room. With `one`, all of it in one page
-  const find = (n, one) => { for (let at = 0; at + n <= 0xff4; at++) { if (one && (at & 255) + n > 256) continue; if (room(at, n)) return at; } throw new Error('full'); };
-  const tables = new Map();
-  const store = (bytes, one) => { const key = bytes.join() + !!one; if (!tables.has(key)) { const at = find(bytes.length, one); claim(at, bytes); tables.set(key, 0xf000 | at); } return tables.get(key); };
+  const main = bank(part), { bytes: ours, used, claim, room, find, store, S, set, point } = main;
 
   // 1. the holes: where the game steps into our bank, and back
   const sites = touch ? spots.list.filter(([at]) => room(at, 6) && (claim(at, [...toGame, 0x4c, 0, 0]), true)) : [];
@@ -154,18 +178,20 @@ function build(rom, facts, want, part) {
   }
 
   // 2. the title, in the first of its places that keeps clear of those
-  const went = new Map();                       // page of the title -> page of the bank
   // the last two pieces draw the page about how to play and the QR code, and stay out if there is none
   const help = want.help ? helpPage(want.help, want.inks) : null, code = want.link ? strips(qr(want.link)) : null;
-  for (const [from, len] of part.pieces.filter((_, i) => i < 8 || (i === 8 ? help : code)).sort((x, y) => y[1] - x[1])) {
-    let p = 0; while (p < 16 && !room(p << 8, len)) p++; if (p === 16) throw new Error('crowded');
-    for (let k = 0; k << 8 < len; k++) went.set((from >> 8) + k, p + k);
-    const bytes = [...part.code.subarray(from, from + len)]; claim(p << 8, bytes);
-  }
-  const S = (n) => went.get(part.sym[n] >> 8) << 8 | (part.sym[n] & 255);
-  for (const i of part.moves) if (went.has(i >> 8)) ours[went.get(i >> 8) << 8 | (i & 255)] = 0xf0 | (went.get(part.code[i] - 0xf0) ?? 0);
-  const set = (n, v) => [v].flat().forEach((x, i) => { ours[S(n) + i] = x; }), point = (n, a, off = 1) => { ours[S(n) + off] = LO(a); ours[S(n) + off + 1] = HI(a); };
+  // in 16K those two have a bank of their own, with a copy of the seventh piece, which they call
+  const last = [help && 8, code && 9].filter(Boolean), pages = big ? bank(part) : main;
+  main.put([0, 1, 2, 3, 4, 5, 6, 7, ...(big ? [] : last)]);
   const title = 0xf000 | S('Title');
+  if (big) {
+    // a way across: change banks here, and the other bank has the jump at the very next address
+    const cross = (a, b, hot) => { let at = 0; while (at < 0xff4 && !(a.room(at, 6) && b.room(at, 6))) at++; if (at === 0xff4) throw new Error('full'); a.claim(at, [0x8d, hot, 0xff, 0, 0, 0]); b.claim(at, [0, 0, 0, 0x4c, 0, 0]); return { from: 0xf000 | at, to: (v) => { b.bytes[at + 4] = LO(v); b.bytes[at + 5] = HI(v); } }; };
+    const there = last.map((i) => [i === 8 ? 'Help' : 'Code', cross(main, pages, 0xf7)]), low = cross(pages, main, 0xf9), start = cross(pages, main, 0xf9);
+    pages.put([7, ...last]); for (const [n, w] of there) { main.aim(n, w.from); w.to(0xf000 | pages.S(n)); }
+    pages.aim('Low', low.from); low.to(0xf000 | S('Low')); start.to(title);          // the picture done, back to the title's bank for the rest of the frame
+    pages.bytes[0xffc] = pages.bytes[0xffe] = LO(start.from); pages.bytes[0xffd] = pages.bytes[0xfff] = HI(start.from);
+  }
   ours[0xffc] = LO(title); ours[0xffd] = HI(title); ours[0xffe] = LO(title); ours[0xfff] = HI(title);
   if (hook !== null) { ours[hook + 4] = LO(title); ours[hook + 5] = HI(title); toOurs.forEach((v, i) => { game[hook + i] = v; }); if (filler) { game[0xffc] = LO(hook); game[0xffd] = 0xf0 | hook >> 8; } }
 
@@ -201,13 +227,13 @@ function build(rom, facts, want, part) {
   set('Start', [Math.min(want.begin?.game ?? 0, games - 1), want.begin?.left ?? 255, want.begin?.right ?? 255, want.begin?.tv ?? 255]);
   set('Bright', want.colours?.[0] ?? 0x0e); set('Dull', want.colours?.[1] ?? 0x98); set('Hint', want.colours?.[2] ?? 0x2a);
   set('HasHelp', help ? 1 : code ? 3 : 0); set('Shows', code ? 3 : 2); set('Home', help ? 1 : 0); set('Hinted', (help || code) && W.help ? 1 : 0);
-  if (help) { set('Ink', help.ink); help.strips.forEach((b, i) => point('H_' + i, store(b, true))); }
+  if (help) { pages.set('Ink', help.ink); help.strips.forEach((b, i) => pages.point('H_' + i, pages.store(b, true))); }
   if (code) {
-    code.strips.forEach((b, i) => point('Q_' + i, store(b, true))); if (code.strips.length > 4) ours[S('Q_4')] = 0xbd;    // lda Par,x
-    for (const [n, v] of [['QAbove', code.above], ['QRows', code.rows - 1], ['QHigh', code.high], ['QLeft', code.left]]) ours[S(n) + 1] = v;
+    code.strips.forEach((b, i) => pages.point('Q_' + i, pages.store(b, true))); if (code.strips.length > 4) pages.bytes[pages.S('Q_4')] = 0xbd;    // lda Par,x
+    for (const [n, v] of [['QAbove', code.above], ['QRows', code.rows - 1], ['QHigh', code.high], ['QLeft', code.left]]) pages.bytes[pages.S(n) + 1] = v;
   }
   // TV lines: 262 for NTSC, 312 for PAL
-  set('Top', facts.pal ? 68 : 43); set('Bottom', facts.pal ? 36 : 37); set('Extra', facts.pal ? 2 : 1);
+  set('Top', facts.pal ? 69 : 43); set('Bottom', facts.pal ? 35 : 36); set('Extra', facts.pal ? 2 : 1);
 
   // 5. a piece of code for each read of the switches
   const merge = (c, ret, starting) => {          // LDA: A holds the switches, as the menu set them
@@ -243,14 +269,14 @@ function build(rom, facts, want, part) {
 
   // 6. the code that starts the game
   const c = new Code(), ddr = () => { c.put(0x8d, 0x83, 0x02, 0xa9, 0xff, 0x8d, 0x82, 0x02); };
-  let exit;
+  let exit, starts = 1;
   if (way === 'plain') {
     if (opts.length) ddr();
     c.put(0xa2, 0x00, 0x8a).at('z').put(0x95, 0x00, 0xe8).rel(0xd0, 'z');
     c.put(...door.first).abs(0x4c, door.to);
     exit = store(c.done(0xf000 | find(c.b.length)));
   } else {
-    const R = facts.resume, J = facts.times.length ? Math.min(want.moments, facts.times[0].v.length) : 1, times = J > 1 ? facts.times.map((k) => ({ at: k.at, v: k.v.slice(0, J) })) : [], total = facts.pal ? 312 : 262;
+    const R = facts.resume, J = facts.times.length ? Math.min(want.moments, facts.times[0].v.length) : 1, times = J > 1 ? facts.times.map((k) => ({ at: k.at, v: k.v.slice(0, J) })) : [], total = facts.pal ? 312 : 262; starts = J;
     const img = store([...R.ram]), regs = store([...R.regs].slice(0, 0x2b));
     const cols = games > 1 ? facts.columns.map((k) => [k.at, store(k.v)]) : [];
     const moving = times.map((k) => [k.at, store(k.v)]);
@@ -291,10 +317,12 @@ function build(rom, facts, want, part) {
     exit = 0xf000 | find(c.b.length, c.b.length < 256); claim(exit & 0xfff, c.done(exit)); void total;
   }
   point('Exit', exit);
-  const out = new Uint8Array(8192);
+  const out = new Uint8Array(big ? 16384 : 8192);
   // emulators and cartridges know this scheme by these bytes, twice, and Stella needs the gap
-  if (eco) { const at = find(9); claim(at, [0x0c, 0x00, 0x08, 0x4c, 0xea, 0x0c, 0x00, 0x08, 0x4c]); out.set(ours); out.set(game, 4096); } else { out.set(game); out.set(ours, 4096); }
-  return { rom: out, scheme: eco ? '0840' : 'F8', way, games, opts, back: back && changed > 0, help: !!help, code: !!code, moments: want.moments, changed, free: used.reduce((n, v) => n + !v, 0) };
+  // 16K: the title, its pages, the game, and the title again. Consoles and emulators start in different banks, and all but the game's go straight to the title
+  if (big) [ours, pages.bytes, game, ours].forEach((b, i) => out.set(b, i * 4096));
+  else if (eco) { const at = find(9); claim(at, [0x0c, 0x00, 0x08, 0x4c, 0xea, 0x0c, 0x00, 0x08, 0x4c]); out.set(ours); out.set(game, 4096); } else { out.set(game); out.set(ours, 4096); }
+  return { rom: out, scheme: big ? 'F6' : eco ? '0840' : 'F8', size: big ? 16 : 8, starts, way, games, opts, back: back && changed > 0, help: !!help, code: !!code, moments: want.moments, changed, free: used.reduce((n, v) => n + !v, 0) };
 }
 const stand2 = (col) => { const v = [...col]; while (v.length < 32) v.push(0); return v; };
 const game0 = (rom, at) => rom[at % rom.length];

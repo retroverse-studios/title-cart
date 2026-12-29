@@ -124,7 +124,15 @@ table{border-collapse:collapse;width:100%;max-width:640px}td{padding:9px 14px 9p
 <label class="check"><input type="radio" name="code" value="none" id="nocode" checked> <span>No code</span></label>
 </fieldset>
 
-<h3>7. Play it or keep it</h3>
+<h3>7. The size of the cartridge</h3>
+<fieldset id="sizebox"><legend hidden>Size</legend>
+<label class="check"><input type="radio" name="size" value="8" id="k8" checked> <span>8K</span></label>
+<p class="hint in" id="note8"></p>
+<label class="check"><input type="radio" name="size" value="16" id="k16"> <span>16K</span></label>
+<p class="hint in" id="note16"></p>
+</fieldset>
+
+<h3>8. Play it or keep it</h3>
 <div class="do" style="margin-top:8px"><button type="button" class="go" id="play">Play here</button><button type="button" id="save">Save the file</button></div>
 </fieldset>
 <p id="msg" role="status">Choose your file first.</p>
@@ -133,7 +141,7 @@ table{border-collapse:collapse;width:100%;max-width:640px}td{padding:9px 14px 9p
 
 <section class="band"><div class="in cols">
 <div><h2>What it does to the game</h2>
-<p>The title goes in a second 4K bank, so the file becomes an 8K cartridge. The game is the one you gave it. A few of its instructions change, at the places where it starts and where it looks at the console's switches.</p>
+<p>The title goes in a 4K bank of its own beside the game, so the file becomes an 8K cartridge. If you ask for more than that holds, how to play and the QR code get another bank and the file is 16K. The game is the one you gave it. A few of its instructions change, at the places where it starts and where it looks at the console's switches.</p>
 <p>If yours is one of 34 well-known games, <i>Combat</i>, <i>Pitfall!</i> and <i>Space Invaders</i> among them, the page fills in the title, the menu and how to play. We wrote those words from what the manuals say, and you can change them.</p>
 <p>For the rest, it needs to know nothing about your game. It plays it for a while out of sight, presses SELECT until the first game comes round again, flips the switches to see if anything changes, and notes what the characters look like. Then it makes the new cartridge and plays that beside the original. It only offers you one that begins the same way.</p>
 <h2>What works</h2>
@@ -141,7 +149,7 @@ table{border-collapse:collapse;width:100%;max-width:640px}td{padding:9px 14px 9p
 <p>Games bigger than 4K are not done yet. Their own bank switching gets in the way.</p></div>
 <div><h2>Playing</h2>
 <table><tr><td>On the title</td><td>Up and down move between lines, left and right change them, the button starts. Down past the last line shows how to play, and fire goes back. If there is a QR code, down again shows it</td></tr><tr><td>In the game</td><td>SELECT goes back to the title, where how to play is. The game you were in is lost: an old game uses all the memory the console has, so there is nowhere to keep its place</td></tr><tr><td>Here</td><td>Arrow keys and Space. The second player has I, J, K, L and N</td></tr><tr><td>In Stella</td><td>Arrow keys and Space. F2 is RESET and F1 is SELECT. On a Mac laptop, hold Fn as well</td></tr><tr><td>With paddles</td><td>SELECT changes the game and RESET starts it. Leave the title alone for a quarter of a minute and how to play comes up. Here, the mouse turns the paddle and the right arrow is its button</td></tr><tr><td>Real console</td><td>Copy the saved file to a cartridge that takes ROM files, such as a Harmony</td></tr></table>
-<p style="margin-top:14px">Most come out as F8, the ordinary kind of 8K cartridge. A game that uses the addresses F8 needs comes out as 0840, a rarer kind. Stella knows both, and so does the UnoCart's software. If your cartridge shows nothing for one of those, it may not know 0840.</p>
+<p style="margin-top:14px">Most come out as F8, the ordinary kind of 8K cartridge, or F6, the ordinary kind of 16K. A game that uses the addresses F8 needs comes out as 0840, a rarer kind. Stella knows both, and so does the UnoCart's software. If your cartridge shows nothing for one of those, it may not know 0840.</p>
 <p style="margin-top:14px">The menu starts with the switches as they are set on your console. Once you are playing, the menu's choice is the one that counts.</p>
 <h2>Why there are no games here</h2>
 <p>They belong to the people who made them, and so do changed copies. Please keep what you make here to yourself.</p>
@@ -187,7 +195,8 @@ const ramp = (two) => { const l = LOOKS[hue()]; if ($('solid').checked) return A
 const text = () => [$('l1').value, $('l2').value].map((s) => s.trim()).filter(Boolean).join('\n');
 const picked = () => [...document.querySelectorAll('#figs input:checked')].sort((a, b) => a.dataset.when - b.dataset.when).map((i) => ({ ...info.figures[i.value], turns: $('turns').checked, mirror: $('mirror').checked }));
 const pick = () => document.querySelector('input[name=code]:checked').value;      // what the QR code opens: ours, own or none
-const want = () => ({ text: text(), ramp: ramp(text().includes('\n')), figures: info ? picked() : [], rows: info ? [['left', 'left'], ['right', 'right'], ['tv', 'tvt']].filter(([, id]) => $(id).checked).map(([k]) => k) : [], select: $('back').checked,
+let size;      // 8 or 16 once somebody has chosen. Until then, 8 if it all fits and 16 if not
+const want = () => ({ text: text(), ramp: ramp(text().includes('\n')), figures: info ? picked() : [], size, rows: info ? [['left', 'left'], ['right', 'right'], ['tv', 'tvt']].filter(([, id]) => $(id).checked).map(([k]) => k) : [], select: $('back').checked,
   help: help(), link: pick() === 'own' ? { own: $('link').value } : pick() === 'ours' ? { guide: known.guide } : null, names: [...document.querySelectorAll('#names input')].map((i) => i.value.trim()), words: { start: $('begin').value, help: !help() && pick() !== 'none' && $('hint').value.trim().toUpperCase() === 'DOWN: HELP' ? 'DOWN: MANUAL' : $('hint').value.trim(), left: [$('left0').value, $('left1').value], right: [$('right0').value, $('right1').value], tv: [$('tv0').value, $('tv1').value] } });
 // the page about how to play: three headings with two lines each, or nothing if all the lines are empty
 const HEADS = ['WHAT YOU DO', 'WHAT IT DOES', 'THE AIM'];
@@ -206,12 +215,24 @@ function refresh(now) { clearTimeout(later); later = setTimeout(update, now ? 0 
 async function update() {
   const w = want(); wrong = check(w); for (const r of document.querySelectorAll('input[name=hue]')) { const l = LOOKS[r.value]; r.nextElementSibling.style.background = $('solid').checked ? colour(l[6]) : `linear-gradient(${[...l].reverse().map((c, k) => `${colour(c)} ${k * 10}% ${k * 10 + 10}%`).join(',')})`; }
   if (busy) return; const me = ++turn;
-  if (!wrong) try { await (info ? ask('look', { want: w, page: reading }) : ask('demo', { want: w })); } catch (e) { wrong = e.message === 'full' ? 'That is more than the cartridge can hold. Try fewer names, one figure, no QR code, or no page about how to play.' : e.message; }
+  if (!wrong) try { const r = await (info ? ask('look', { want: w, page: reading }) : ask('demo', { want: w })); if (me === turn && info) wrong = sizes(r); } catch (e) { wrong = e.message; }
   if (me !== turn || busy) return;
   $('play').disabled = $('save').disabled = !!wrong || !info; if (wrong) say(wrong, true); else if (info) say(ready()); else if (!mine) say('Choose your file first.');
 }
+// what fits in each size, why not if it does not, and what to leave out
+const PARTS = { code: 'the QR code', help: 'the page about how to play', names: 'the names of the games', figure: 'one of the figures', left: 'the left switch', right: 'the right switch', tv: 'the TV type switch' };
+const list = (l, w) => (l.length > 1 ? l.slice(0, -1).join(', ') + ` ${w} ` + l.at(-1) : l[0]);
+const NO16 = 'To change banks, a 16K cartridge uses four addresses at the end of its memory, and this game uses at least one of those itself.';
+function sizes(r) {
+  const drop = r.spare.length > 1 ? `leave out one of these: ${list(r.spare.map(([k]) => PARTS[k]), 'or')}` : r.spare.length ? `leave out ${list(r.spare[0].map((k) => PARTS[k]), 'and')}` : 'leave out several things', opens = (n) => (n === 1 ? 'It always opens from the same moment' : `It can open from ${n} different moments`);
+  $('k16').disabled = !r.can16; if (r.size) $(r.size === 16 ? 'k16' : 'k8').checked = true;
+  $('note8').textContent = r.fits ? 'Everything fits.' + (r.can16 && r.starts < r.starts16 ? ` ${opens(r.starts)}, to save room.` : '') : `Not all of this fits. To use 8K, ${drop}.`;
+  $('note16').textContent = !r.can16 ? 'Not for this game. ' + NO16 : !r.fits16 ? 'Not all of this fits here either.' : 'Everything fits.' + (r.starts < r.starts16 ? ` ${opens(r.starts16)}, so it varies more.` : r.fits ? ' This game gains nothing from the extra room.' : '');
+  if (r.size) return ''; const Drop = drop[0].toUpperCase() + drop.slice(1);
+  return !r.can16 ? `Not all of this fits in 8K, and this game cannot use 16K: see 7. ${Drop}.` : r.fits16 ? `Not all of this fits in 8K. ${Drop}, or choose 16K.` : 'Not all of this fits, even in 16K. Try fewer names for the games.';
+}
 const HELPNOTE = $('helpnote').textContent;
-const ready = () => info.way === 'play' ? 'Ready. The button on the title starts the game.' : info.way === 'ready' ? 'Ready. The button on the title opens the game, and if it waits there, press RESET.' : 'Ready. This one gets a title, and then opens as it always did.';
+const ready = () => (info.way === 'play' ? 'Ready. The button on the title starts the game.' : info.way === 'ready' ? 'Ready. The button on the title opens the game, and if it waits there, press RESET.' : 'Ready. This one gets a title, and then opens as it always did.') + (document.querySelector('input[name=size]:checked').value === '16' && !size ? ' It needs a 16K cartridge: see 7.' : '');
 
 // --- a file ---
 function title(name) {                          // a first guess, from the name of the file
@@ -228,7 +249,7 @@ async function take(file) {
   if (playing) await off();
   if (error) { $('which').textContent = error; $('which').classList.add('bad'); $('drop').classList.remove('ok'); return; }
   mine = rom; fileName = file.name; info = null; busy = true; turn++; $('rest').disabled = true; $('figs').replaceChildren(); $('figopts').hidden = true; $('gameline').hidden = true; $('names').replaceChildren();
-  $('which').classList.remove('bad'); $('which').textContent = file.name; $('drop').classList.add('ok'); [$('l1').value, $('l2').value] = [...title(file.name), '']; known = null; plain();
+  $('which').classList.remove('bad'); $('which').textContent = file.name; $('drop').classList.add('ok'); [$('l1').value, $('l2').value] = [...title(file.name), '']; known = null; size = undefined; plain();
   $('file').disabled = true; $('tvnote').textContent = 'Playing your game to see how it works. This takes up to a minute.'; say('Studying the game. You can change the title while you wait.');
   const k = await ask('know', { bytes: rom }).catch(() => null); if (k) { [$('l1').value, $('l2').value] = [...k.title, '']; setHelp(k.help); known = k; if (k.guide) $('guide').href = 'https://title-cart.retroverse.studio/M/' + k.guide + '/'; if (k.paddles) { $('begin').value = 'RESET STARTS'; $('hint').value = ''; } for (const id of ['left', 'right']) if (k[id]) [$(id + '1').value, $(id + '0').value] = k[id]; say('We know this one, so its words are filled in. Studying it now. You can change the title while you wait.'); }
   let r; try { r = await ask('study', { bytes: rom, rows: ['left', 'right'] }); } catch (e) { r = { ok: false, why: e.message }; }
@@ -236,8 +257,8 @@ async function take(file) {
   if (!r.ok) { $('tvnote').textContent = 'An example, with figures of our own.'; mine = null; await update(); say(r.why === 'clash' ? 'Sorry, this game can\'t have a title. It uses the addresses that both kinds of 8K cartridge need for switching banks.' : `Sorry, this one does not work yet. Every version the page made went wrong when it was tried (${r.why}).`, true); return; }
   info = r; $('rest').disabled = false; fill(k);
   const extra = ['left', 'right'].filter((id) => k?.[id] && !r.uses[id] && $(id).checked);          // on the menu only because the manual says so: the first to go if it is all too much
-  if (pick() === 'ours') try { await ask('look', { want: want() }); } catch { choose('none'); }
-  if (extra.length) try { await ask('look', { want: want() }); } catch { for (const id of extra) $(id).checked = false; }
+  if (pick() === 'ours') if (!(await ask('look', { want: want() })).size) choose('none');
+  if (extra.length) if (!(await ask('look', { want: want() })).size) for (const id of extra) $(id).checked = false;
   refresh(true);
   $('tvnote').textContent = 'Your title, running. Choose Play here to try it.';
 }
@@ -252,6 +273,7 @@ function linked() { const l = ownLink($('link').value), n = $('linknote'); n.cla
 const CODENOTE = $('codenote').textContent;
 function plain() { $('oursline').hidden = $('oursnote').hidden = true; $('link').value = ''; linked(); for (const [id, v] of FIRST) $(id).value = v; choose('none'); setHelp(null); }
 function fill(old) {
+  const why = info.can16 ? ', even in a 16K cartridge.' : ' in an 8K cartridge, and it cannot use a larger one. ' + NO16;
   const told = old ?? {};                           // a few seconds of play can miss what a switch does, and the manual does not
   const r = info; $('figs').replaceChildren(...r.figures.map((f, i) => {
     const l = document.createElement('label'), n = document.createElement('input'), s = document.createElement('span'), c = document.createElement('canvas'); n.type = 'checkbox'; n.value = i; n.checked = !i || i === 1 && (f.moved > 0 || !r.figures[0].moved); n.dataset.when = i; n.setAttribute('aria-label', `Figure ${i + 1}`);
@@ -264,9 +286,9 @@ function fill(old) {
   $('names').replaceChildren(...(r.games > 1 ? Array.from({ length: r.games }, (_, i) => { const l = document.createElement('label'), n = document.createElement('input'); n.type = 'text'; n.maxLength = 12; l.append(`Game ${i + 1}`, n); return l; }) : []));
   for (const [k, id, name] of [['left', 'left', 'Left difficulty switch'], ['right', 'right', 'Right difficulty switch'], ['tv', 'tvt', 'TV type switch']]) { const can = r.rows.includes(k); $(id).disabled = !can; $(id).checked = can && (r.uses[k] && k !== 'tv' || !!told[k]); $(id + 'lab').textContent = name + (!can ? ' (can\'t be moved to the menu in this game)' : r.uses[k] || told[k] ? ' (this game uses it)' : ' (we saw no effect)'); }
   if (told.names?.length === r.games) [...document.querySelectorAll('#names input')].forEach((n, i) => { n.value = told.names[i]; });
-  $('oursline').hidden = $('oursnote').hidden = !told.guide || !r.code; $('codebox').disabled = !r.code; $('codenote').textContent = r.code ? CODENOTE : 'This game leaves no room in the cartridge for a QR code.'; choose(told.guide && r.code ? 'ours' : 'none');
+  $('oursline').hidden = $('oursnote').hidden = !told.guide || !r.code; $('codebox').disabled = !r.code; $('codenote').textContent = r.code ? CODENOTE : 'This game leaves no room for a QR code' + why; choose(told.guide && r.code ? 'ours' : 'none');
   $('back').disabled = !r.back; $('back').checked = r.back;
-  for (const i of document.querySelectorAll('#helpbox input')) i.disabled = !r.help; $('helpnote').textContent = r.help ? HELPNOTE : 'This game leaves no room in the cartridge for a page about how to play.';
+  for (const i of document.querySelectorAll('#helpbox input')) i.disabled = !r.help; $('helpnote').textContent = r.help ? HELPNOTE : 'This game leaves no room for a page about how to play' + why;
 }
 $('file').addEventListener('change', (e) => { take(e.target.files[0]); e.target.value = ''; });
 for (const n of ['dragover', 'dragleave', 'drop']) document.addEventListener(n, (e) => { e.preventDefault(); $('drop').classList.toggle('over', n === 'dragover'); if (n === 'drop') take(e.dataTransfer.files[0]); });
@@ -276,6 +298,7 @@ $('figs').addEventListener('change', (e) => { e.target.dataset.when = ++when; co
 document.querySelector('main').addEventListener('focusin', (e) => { const now = e.target.closest('#codebox') ? (pick() === 'none' ? '' : 'code') : e.target.closest('#helpbox') ? 'help' : ''; if (now !== reading) { reading = now; if (info && !playing) refresh(true); } });
 $('codebox').addEventListener('change', (e) => { if (e.target.name === 'code') { choose(pick()); reading = pick() === 'none' ? '' : 'code'; } });
 $('link').addEventListener('input', linked);
+$('sizebox').addEventListener('change', (e) => { size = +e.target.value; });
 document.querySelector('main').addEventListener('input', (e) => { if (e.target.id !== 'file') refresh(); });
 
 // --- keeping it and playing it ---

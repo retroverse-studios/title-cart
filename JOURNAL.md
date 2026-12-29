@@ -91,3 +91,9 @@ Binary to Atari can now make a 4K cartridge of a conversion and send it here, so
 **The code without the page.** *Surround* has no room for how to play, and does have room for a code, so down can go straight there. *Air-Sea Battle* and *Space Invaders* are too full for both as they are filled in.
 
 **Scanned.** Michael's phone read the larger code from Stella.
+
+**16K.** *Space Invaders* and *Air-Sea Battle* had no room for everything. Michael asked whether a bigger cartridge was too hard, and then that people be told what is possible, what to leave out to stay small, and why. The page now picks 8K if it all fits and 16K if not, and says so for each game. Some games use the addresses a 16K cartridge needs, *Pac-Man* among them, and the page says that too.
+
+74 games were built in both sizes where possible and played beside the originals: 74 at 8K, 47 at 16K, none wrong, and Stella named the type of every one. The first try drew one line too many on a European television, because the step between banks takes a few cycles and the timer below the picture had almost none to spare. The check of the help page in both sizes and both kinds of television caught it.
+
+**Tried.** Michael tried the 16K *Space Invaders*, and it worked.

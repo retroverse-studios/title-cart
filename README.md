@@ -15,7 +15,7 @@ Most early 2600 games opened straight on the game, and you picked a variation by
 
 ![How to play, in three parts, yellow, blue and green, and a line at the foot: fire goes back, see the manual](site/assets/how-to-play.png)
 
-It changes nothing about how the game plays. You can play the result in the page or save it as an 8K file.
+It changes nothing about how the game plays. You can play the result in the page or save it as a file of 8K, or 16K if you ask for more than 8K holds. The page says which it will be and why, and what to leave out if you would rather keep it at 8K. Some games can't use 16K, and the page says so.
 
 It recognises 34 well-known games, *Combat*, *Adventure*, *Pitfall!* and *Space Invaders* among them, and fills in the title, what the switches do, the names of the games and how to play. For any other game you type your own.
 

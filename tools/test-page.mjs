@@ -38,9 +38,19 @@ if (rom) {
     if (process.env.SHOT) await c.shot(process.env.SHOT, true);
     if (process.env.CODE === 'none') await choose('nocode'); else if (guide && process.env.CODE !== 'own') await choose('ours'); await c.wait(500); await c.until(`!(${shut})`);
   } else console.log('      (no room in this one for a QR code)');
+  { // the size: what it says has to be so
+    const q = (id, k) => c.js(`document.querySelector('#${id}').${k}`), pick = async (id) => { await c.js(`document.querySelector('#${id}').click()`); await c.wait(1200); }, can = !await q('k16', 'disabled');
+    console.log('      8K: ' + await q('note8', 'textContent') + '\n      16K: ' + await q('note16', 'textContent'));
+    if (!can) must(/uses at least one of those itself/.test(await q('note16', 'textContent')), 'it says why this game cannot use 16K');
+    const small = /^Everything/.test(await q('note8', 'textContent')); await pick('k8'); must(await q('save', 'disabled') === !small, small ? 'at 8K it can be saved' : 'at 8K it cannot be saved, and it says: ' + await say());
+    if (!small) { const d = (await q('note8', 'textContent')).match(/QR code|how to play/)?.[0]; if (d === 'QR code') { const was = await c.js('document.querySelector("input[name=code]:checked").id'); await pick('nocode'); must(!await q('save', 'disabled') && /^Everything/.test(await q('note8', 'textContent')), 'without the QR code, as it says, 8K is enough'); await pick(was); } }
+    if (can) { await pick('k16'); must(!await q('save', 'disabled'), 'at 16K it can be saved'); }
+    if (can && small && process.env.SIZE !== '16') await pick('k8'); await c.until('!document.querySelector("#save").disabled', 5000);
+  }
+  if (process.env.SHOT2) await c.shot(process.env.SHOT2, true);
   await c.js('document.querySelector("#save").click()'); await c.until('/Saved/.test(document.querySelector("#msg").textContent)'); await c.wait(1000);
   const out = fs.readdirSync(c.saved).filter((f) => !f.startsWith('downloads.html'));   // (a new Chrome fetches that for itself, on a blank page too)
-  must(out.length === 1 && !/\.bin$/.test(out[0]) && fs.statSync(path.join(c.saved, out[0])).size === 8192, 'it saves an 8K file: ' + out);
+  const k = +await c.js('document.querySelector("input[name=size]:checked").value'); must(out.length === 1 && !/\.bin$/.test(out[0]) && fs.statSync(path.join(c.saved, out[0])).size === k * 1024, `it saves a file of ${k}K: ${out}`);
   await c.js('document.querySelector("#play").click()'); must(await c.until('!document.querySelector("#tv").hidden && /Playing/.test(document.querySelector("#msg").textContent)'), 'it plays in the page'); await c.wait(1500);
   if (process.env.KEEP) fs.copyFileSync(path.join(c.saved, out[0]), process.env.KEEP);
   const bytes = fs.readFileSync(rom); must(!page.includes(bytes.toString('base64').slice(0, 60)), 'the ROM is not in the page');
