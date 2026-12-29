@@ -97,3 +97,11 @@ Binary to Atari can now make a 4K cartridge of a conversion and send it here, so
 74 games were built in both sizes where possible and played beside the originals: 74 at 8K, 47 at 16K, none wrong, and Stella named the type of every one. The first try drew one line too many on a European television, because the step between banks takes a few cycles and the timer below the picture had almost none to spare. The check of the help page in both sizes and both kinds of television caught it.
 
 **Tried.** Michael tried the 16K *Space Invaders*, and it worked.
+
+**Six more guides.** *Air-Sea Battle*, *Breakout*, *Outlaw*, *Space Invaders*, *Surround* and *Warlords*, chosen because they have the most variations. Three helpers read the manuals. Where a report was doubtful, the game was tried in the emulator:
+
+- *Breakout*: the report had the paddle switch backwards. The paddle is 16 dots wide at B and 12 at A.
+- *Outlaw*: the manual's text and table disagree about games 11, 12 and 15. Shooting holes in the wall showed that it moves in 11 and 12, and that 12 also has six bullets, which neither says.
+- *Surround*: the typed-up table gives game 10 speed and game 3 three players. The settings the game keeps say otherwise.
+
+***Warlords* has its 23 games.** It ignores a press that comes within about half a second of the last. The first repair counted *Carnival*, *Kaboom!* and five others as six games when they have two, because a clock was mixed in. Looking at the screens showed it, and the count now checks for that.

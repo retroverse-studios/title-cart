@@ -12,7 +12,7 @@
 *{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:18px/1.5 "Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
 header,main,footer{padding:24px max(20px,calc(50vw - 340px))}header{background:var(--sun)}h1{font-size:44px;line-height:1;letter-spacing:-.02em;margin:0 0 6px}header p{margin:0;font-weight:600}
 h2{font-size:24px;line-height:1.2;margin:30px 0 8px}main h2:first-child{margin-top:4px}h3{font-size:18px;margin:22px 0 2px}p{margin:0 0 12px}
-dl{margin:0}dt{font-weight:700}dd{margin:0 0 10px}.note{color:var(--soft);font-size:16px;margin:0 0 4px}
+dl{margin:0}dt{font-weight:700}dd{margin:0 0 10px}.wide td:first-child{width:6.2em}.wide td:nth-child(2){width:auto}.pts td:first-child{width:50%;font-weight:400}.pts td:nth-child(2){width:50%;font-weight:700}.note{color:var(--soft);font-size:16px;margin:0 0 4px}
 table{border-collapse:collapse;width:100%;font-size:16px}td{padding:7px 10px 7px 0;border-top:1px solid var(--line);vertical-align:top}td:first-child{font-weight:700;width:2.4em}td:nth-child(2){width:36%}small{color:var(--soft);font-size:15px;display:block}
 a{color:var(--blue)}.btn{display:flex;align-items:center;justify-content:center;min-height:52px;margin:28px 0 8px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}
 footer{background:var(--sky);font-size:15px}
@@ -24,6 +24,7 @@ footer{background:var(--sky);font-size:15px}
 <h2>The aim</h2><p>Hit the other one more often than they hit you. A game lasts 2 minutes 16 seconds.</p><p>Two players, two joysticks. There is no computer opponent.</p>
 <h2>What you do</h2><dl><dt>Tanks</dt><dd>Push forward to drive, left and right to turn. There is no reverse.</dd><dt>Biplanes</dt><dd>Seen from the side. Back climbs and forward dives. Right flies faster, left slower.</dd><dt>Jets</dt><dd>Seen from above. Left and right turn. Forward flies faster, back slower.</dd><dt>The button</dt><dd>Fires. If the game has guided missiles, the stick steers yours after you fire it.</dd></dl>
 <h2>The switches</h2><p>The two difficulty switches let a stronger player give the other a head start.</p><dl><dt>A</dt><dd>Your missiles do not go as far. In a plane, you fly slower too.</dd><dt>B</dt><dd>Long missiles and full speed.</dd></dl>
+
 <h2>The games</h2>
 <h3>Tank</h3><table><tr><td>1</td><td>Open field</td><td>Guided</td></tr><tr><td>2</td><td>Easy maze</td><td>Guided</td></tr><tr><td>3</td><td>Easy maze</td><td>Straight</td></tr><tr><td>4</td><td>Complex maze</td><td>Guided</td></tr><tr><td>5</td><td>Complex maze</td><td>Straight</td></tr></table>
 <h3>Tank-Pong</h3><p class="note">Missiles bounce off the walls. Hitting yourself does not count.</p><table><tr><td>6</td><td>Easy maze</td><td>Bounce, or hit directly</td></tr><tr><td>7</td><td>Complex maze</td><td>Bounce, or hit directly</td></tr><tr><td>8</td><td>Open field</td><td>Must bounce first</td></tr><tr><td>9</td><td>Easy maze</td><td>Must bounce first</td></tr></table>

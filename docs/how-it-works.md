@@ -14,7 +14,7 @@ The page runs the game with no picture or sound, several hundred frames a second
 
 - **Where it reads the switches.** Each instruction that reads `$282`, and where the TV's beam is at that moment.
 - **What starting means.** It presses RESET as a person would. It also tries holding RESET down for a single look, because the title has to start the game that way.
-- **The games.** It presses SELECT until the memory comes round to where it began. The bytes that differ from one game to the next, and stay put while nothing is pressed, are what SELECT chooses. Clocks and colour cycling are told apart by waiting uneven times between presses. If the first byte that counts presses never comes round, the page takes the longest pattern that does.
+- **The games.** It presses SELECT until the memory comes round to where it began. The bytes that differ from one game to the next, and stay put while nothing is pressed, are what SELECT chooses. Clocks and colour cycling are told apart by waiting uneven times between presses. If the first byte that counts presses never comes round, the page takes the longest pattern that does. If it finds two games it counts again more slowly, because *Warlords* takes no notice of a press that comes soon after another.
 - **Which switches matter.** It plays the same seconds twice with a switch each way and compares.
 - **The characters.** It writes down what the two player sprites draw on each line, with the colours, while it plays with the stick pushed about. Pictures that turn up often and move are kept, and pictures that take turns in the same place become one walk.
 
@@ -68,6 +68,6 @@ If one fails it tries again with less: without SELECT going back, without the sw
 - A fault that takes more than a few seconds of play to appear.
 - A game that reads the switches through a pointer or from code it copies into memory. Those reads are left alone, so the menu's switches have no effect there.
 - A small thing drawn in the wrong place. The picture check only objects when half the edges do not match.
-- A count of the games that is wrong because SELECT does something unusual. *Maze Craze* chooses its games in its own way and shows as one game, and *Warlords* shows two of its 23, because it ignores a press that comes soon after another.
+- A count of the games that is wrong because SELECT does something unusual. *Maze Craze* chooses its games in its own way and shows as one game.
 - Paddle and keypad games: the title reads the joystick, SELECT and RESET.
 - Anything a real console does that the emulator in the page does not.

@@ -12,15 +12,15 @@ const GAMES = [
     help: [['STEER WITH THE STICK AND', 'PRESS FIRE TO SHOOT.'], ['YOU NEED TWO PLAYERS, IN', 'TANKS OR IN PLANES.'], ['HIT THE OTHER ONE MOST', 'BEFORE TIME RUNS OUT.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=808
     md5: ['0c7926d660f903a2d6910c254660c32c', '16cb43492987d2f32b423817cdaaf7c4', '1d1d2603ec139867c1d1f5ddf83093f1'],
-    title: ['AIR-SEA', 'BATTLE'], left: ['LEFT SMALL', 'LEFT BIG'], right: ['RIGHT SMALL', 'RIGHT BIG'], names: many('ANTI-AIR', 6, 'TORPEDO', 6, 'GALLERY', 3, 'POLARIS', 3, 'BOMBER', 3, 'SEA V AIR', 6),
+    title: ['AIR-SEA', 'BATTLE'], guide: 'AIR-SEA', left: ['LEFT SMALL', 'LEFT BIG'], right: ['RIGHT SMALL', 'RIGHT BIG'], names: many('ANTI-AIR', 6, 'TORPEDO', 6, 'GALLERY', 3, 'POLARIS', 3, 'BOMBER', 3, 'SEA V AIR', 6),
     help: [['AIM OR MOVE WITH THE', 'STICK. FIRE SHOOTS.'], ['IT SENDS PLANES, SHIPS OR', 'DUCKS PAST YOUR GUN.'], ['SCORE MORE THAN THE OTHER', 'GUN, OR GET 99 FIRST.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=889
     md5: ['4df6124093ccb4f0b6c26a719f4b7706', '6c76fe09aa8b39ee52035e0da6d0808b', '9a25b3cfe2bbb847b66a97282200cca2', 'c5fe45f2734afd47e27ca3b04a90213c', 'f34f08e5eb96e500e851a80be3277a56'],
-    title: ['BREAKOUT'], paddles: true,
+    title: ['BREAKOUT'], guide: 'BREAKOUT', paddles: true,
     help: [['TURN THE PADDLE. THE', 'BUTTON SERVES THE BALL.'], ['THE BALL SPEEDS UP WHEN', 'IT GETS TO THE TOP ROWS.'], ['KNOCK OUT TWO WALLS WITH', 'FIVE BALLS.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=1306
     md5: ['72ffbef6504b75e69ee1045af9075f66', '7cc77f6745e1f2b20df4a4327d350545', '8747ba79cd39fa83a529bb26010db21b', 'f1b7edff81ceef5af7ae1fa76c8590fc'],
-    title: ['SPACE', 'INVADERS'], left: ['LEFT WIDE', 'LEFT SMALL'], right: ['RIGHT WIDE', 'RIGHT SMALL'],
+    title: ['SPACE', 'INVADERS'], guide: 'INVADERS', left: ['LEFT WIDE', 'LEFT SMALL'], right: ['RIGHT WIDE', 'RIGHT SMALL'],
     help: [['MOVE LEFT AND RIGHT, AND', 'FIRE ONE SHOT AT A TIME.'], ['THEY MARCH DOWN DROPPING', 'BOMBS, FASTER AS THEY GO.'], ['CLEAR THEM BEFORE THEY', 'LAND. YOU HAVE 3 LIVES.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareLabelID=1
     md5: ['157bddb7192754a45372be196797f284', '4b27f5397c442d25f0c418ccdacf1926'],
@@ -48,7 +48,7 @@ const GAMES = [
     help: [['FLY WITH THE STICK, AND', 'PRESS FIRE TO SHOOT.'], ['LANDERS CARRY PEOPLE OFF', 'AND TURN INTO MUTANTS.'], ['SHOOT THE LANDERS AND', 'CATCH ANYONE WHO FALLS.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=1442
     md5: ['0c80751f6f7a3b370cc9e9f39ad533a7', 'cbe5a166550a8129a5e6d374901dffad'],
-    title: ['WARLORDS'], paddles: true,
+    title: ['WARLORDS'], guide: 'WARLORDS', paddles: true,
     help: [['TURN THE PADDLE TO MOVE', 'YOUR SHIELD.'], ['A FIREBALL BOUNCES ABOUT', 'AND BREAKS THE CASTLES.'], ['BE THE LAST ONE LEFT. FIVE', 'BATTLES WIN THE WAR.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=927
     md5: ['30e0ab8be713208ae9a978b34e9e8e8c', 'a7b96a8150600b3e800a4689c3ec60a2'],
@@ -56,11 +56,11 @@ const GAMES = [
     help: [['TURN THE PADDLE TO MOVE', 'THE SEESAW.'], ['ONE CLOWN LANDS AND THE', 'OTHER FLIES UP.'], ['POP THE BALLOONS. THERE', 'ARE FIVE CLOWNS TO LOSE.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=1190
     md5: ['22675cacd9b71dea21800cbf8597f000', '3eae062a9b722bda1255d474a87eca5c', '890c13590e0d8d5d6149737d930e4d95', 'f060826626aac9e0d8cda0282f4b7fc3'],
-    title: ['OUTLAW'],
+    title: ['OUTLAW'], guide: 'OUTLAW',
     help: [['HOLD FIRE AND PUSH TO AIM.', 'LET GO TO SHOOT.'], ['A CACTUS, A COACH OR A', 'WALL GETS IN THE WAY.'], ['TEN HITS WIN. ALONE, YOU', 'HAVE 99 SECONDS.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=1383
     md5: ['31d08cb465965f80d3541a57ec82c625', '4d7517ae69f95cfbc053be01312b7dba', '52a0003efb3b1c49fcde4dbc2c685d8f', 'c370c3268ad95b3266d6e36ff23d1f0c'],
-    title: ['SURROUND'], left: ['LEFT HARD', 'LEFT EASY'], right: ['RIGHT HARD', 'RIGHT EASY'],
+    title: ['SURROUND'], guide: 'SURROUND', left: ['LEFT HARD', 'LEFT EASY'], right: ['RIGHT HARD', 'RIGHT EASY'],
     help: [['STEER. YOU NEVER STOP, AND', 'YOU LEAVE A WALL BEHIND.'], ['THE OTHER ONE BUILDS A', 'WALL TOO.'], ['MAKE THEM HIT A WALL. TEN', 'POINTS WIN.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=1076
     md5: ['09e1ecf9bd2a3030d5670dba7a65e78d', 'f0a6e99f5875891246c3dbecbf2d2cea'],

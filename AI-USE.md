@@ -7,7 +7,7 @@ Some people in the Atari 2600 scene would rather not use or support things made 
 - **Design.** Worked out how to give a menu to a game the tool has never seen, and proposed the name.
 - **Code.** Wrote all of it: the title screen in 6507 assembly, the part that studies a game, the part that makes the cartridge, the page, and the tests.
 - **Art.** Drew the walker and the robot in the page's example, the letters, and the page's icon, as code.
-- **Text.** Wrote the page, this file and the other documents, and the guide a phone opens from the QR code (`src/guides.mjs`), from the manual's transcription on AtariAge. Also the words the page fills in for games it recognises: how to play, what the switches do, and the names of the games. A model read transcriptions of the manuals on AtariAge and wrote short versions of its own. [`src/known.js`](src/known.js) links to each one.
+- **Text.** Wrote the page, this file and the other documents, and the guides a phone opens from the QR code (`src/guides.mjs`), from the manuals' transcriptions on AtariAge. Where a manual was unclear, a model tried the game in an emulator. Also the words the page fills in for games it recognises: how to play, what the switches do, and the names of the games. A model read transcriptions of the manuals on AtariAge and wrote short versions of its own. [`src/known.js`](src/known.js) links to each one.
 - **Tests.** Ran the tool on a collection of ROMs in an emulator with no window, looked at pictures of the results, and fixed the faults that showed up.
 
 The only sound is a click in the title's menu.

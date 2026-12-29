@@ -179,10 +179,12 @@ export async function study(rom, { progress = () => {} } = {}) {
     here();
     if (hold) {
       // uneven rests, so that a clock does not look like something that counts presses
-      const REST = [12, 15, 11, 19, 13, 16, 14], states = []; let round = 0, more = 0, missed = 0, counter = -1;
+      const REST = [12, 15, 11, 19, 13, 16, 14]; let states = [], round = 0, more = 0, missed = 0, counter = -1, first = null;
       const press = () => { s.select(true); s.run(hold); s.select(false); s.run(REST[states.length % REST.length] + more); states.push(s.pia.ram.slice()); };
       const next = (a, b) => b === ((a + 1) & 255) || ((a & 15) === 9 && b === ((a + 7) & 255));
       const counts = (k) => { let up = 0; for (let i = states.length - 1; i > 0 && next(states[i - 1][k], states[i][k]); i--) up++; return up; };
+      for (const slow of [0, 24]) {              // twice if it looks like two games: some take no notice of a press that comes soon after another
+      if (slow) { if (round !== 2) break; first = { states, round, more, by, back: s.save() }; here(); states = []; round = 0; more = slow; missed = 0; counter = -1; by = []; }
       while (states.length < 140 && missed < 12 && !s.crashed) {
         press(); progress(0.24 + 0.3 * (1 - Math.exp(-states.length / 25)));
         if (counter < 0 && states.length >= 6 && states.length <= 16) counter = K.find((k) => counts(k) >= 4) ?? -1;
@@ -202,6 +204,10 @@ export async function study(rom, { progress = () => {} } = {}) {
         const all = K.filter((k) => states.length > 6 && states.some((m, i) => i > 3 && m[k] !== states[3][k])).map((k) => [k, per(k)]).filter((p) => p[1]);
         round = Math.max(0, ...all.map((p) => p[1])); by = all.filter((p) => p[1] === round).map((p) => p[0]);
       }
+      }
+      // two games are two at any speed: a byte that told them apart still goes back and forth
+      const still = first?.by.some((k) => { const v = states.slice(3).map((m) => m[k]); return v.length > 3 && v[0] !== v[1] && v.every((x, i) => x === v[i % 2]); });
+      if (first && (still || round <= first.round || round > 130)) { first.back(); ({ states, round, more, by } = first); }      // no better: as it was
       if (round > 1 && round <= 130) {
         // where in the round the game it opens with comes
         const n = states.length; let j = -1; for (let i = n - 1; i >= Math.max(0, n - round); i--) if (by.every((k) => states[i][k] === ram0[k])) { j = i; break; }
