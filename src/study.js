@@ -2,6 +2,7 @@
 // where it reads the console's switches, how many games SELECT steps through,
 // what memory each one sets, which switches matter, and what the players look like.
 import { rig } from './rig.js';
+import { firstOf } from './known.js';
 
 export const isSwitches = (a) => (a & 0x1280) === 0x280 && (a & 7) === 2;
 const isDirection = (a) => (a & 0x1280) === 0x280 && (a & 7) === 3;
@@ -259,5 +260,6 @@ export async function study(rom, { progress = () => {} } = {}) {
     }
   }
   r.figures = figures.list();
+  const first = firstOf(rom); if (first) for (const c of r.columns) c.v = [...c.v.slice(first), ...c.v.slice(0, first)];
   return finish();
 }

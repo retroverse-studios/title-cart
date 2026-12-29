@@ -5,6 +5,8 @@
 //
 // To add a game: its MD5 (`md5 file.bin`), the title, what the switches do as [at A, at B], the names of
 // its games in order, and three pairs of lines of about 24 letters. `make test` checks that they fit.
+// `first` is for a game that is not at its own game 1 when it is switched on: how many times SELECT is
+// pressed to get there, for every version of it or by MD5. The menu then starts at game 1.
 const GAMES = [
   { // https://atariage.com/manual_html_page.php?SoftwareID=935
     md5: ['4c8832ed387bbafc055320c05205bc08', 'ac05c0e53a5e7009ddd75ed4b99949fc', 'be35d8b37bbc03848a5f020662a99909', 'e8aa36e3d49e9bfa654c25dcc19c74e6'],
@@ -24,7 +26,7 @@ const GAMES = [
     help: [['MOVE LEFT AND RIGHT, AND', 'FIRE ONE SHOT AT A TIME.'], ['THEY MARCH DOWN DROPPING', 'BOMBS, FASTER AS THEY GO.'], ['CLEAR THEM BEFORE THEY', 'LAND. YOU HAVE 3 LIVES.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareLabelID=1
     md5: ['157bddb7192754a45372be196797f284', '4b27f5397c442d25f0c418ccdacf1926'],
-    title: ['ADVENTURE'], left: ['DRAGONS FAST', 'DRAGONS SLOW'], right: ['FEAR SWORD', 'NO FEAR'], names: ['LEVEL 1', 'LEVEL 2', 'LEVEL 3'],
+    title: ['ADVENTURE'], guide: 'ADVENT', first: { '4b27f5397c442d25f0c418ccdacf1926': 2 }, left: ['DRAGONS FAST', 'DRAGONS SLOW'], right: ['FEAR SWORD', 'NO FEAR'], names: ['LEVEL 1', 'LEVEL 2', 'LEVEL 3'],
     help: [['WALK INTO A THING TO TAKE', 'IT. FIRE DROPS IT.'], ['DRAGONS HUNT YOU, AND A', 'BAT STEALS AND SWAPS.'], ['BRING THE CHALICE TO THE', 'GOLDEN CASTLE.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=1192
     md5: ['6e372f076fb9586aff416144f5cfe1cb', 'fc2233fc116faef0d3c31541717ca2db'],
@@ -32,19 +34,19 @@ const GAMES = [
     help: [['STEER ROUND THE MAZE AND', 'EAT ALL THE WAFERS.'], ['GHOSTS CHASE YOU. A POWER', 'PILL LETS YOU EAT THEM.'], ['CLEAR THE MAZE TO GET A', 'NEW ONE AND A LIFE.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=1154
     md5: ['1a8204a2bcd793f539168773d9ad6230', '3a2e2d0c6892aa14544083dfb7762782', '9364ad51c321e0f15c96a8c0aff47ceb'],
-    title: ['MISSILE', 'COMMAND'], left: ['LEFT SLOW', 'LEFT FAST'], right: ['RIGHT SLOW', 'RIGHT FAST'],
+    title: ['MISSILE', 'COMMAND'], guide: 'MISSILE', left: ['LEFT SLOW', 'LEFT FAST'], right: ['RIGHT SLOW', 'RIGHT FAST'],
     help: [['MOVE THE SIGHT. FIRE, AND', 'A MISSILE BURSTS THERE.'], ['WARHEADS FALL ON YOUR SIX', 'CITIES, WAVE AFTER WAVE.'], ['KEEP A CITY STANDING. NEW', 'ONES COME EVERY 10,000.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=1452
     md5: ['5f681403b1051a0822344f467b05a94d', '75ea60884c05ba496473c23a58edf12f', 'c5930d0e8cdae3e037349bfa08e871be', 'e91d2ecf8803ae52b55bbf105af04d4b'],
-    title: ["YARS'", "REVENGE"], left: ['LEFT HARD', 'LEFT EASY'], right: ['RIGHT HARD', 'RIGHT EASY'],
+    title: ["YARS'", "REVENGE"], guide: 'YARS', names: ['NORMAL 1P', 'NORMAL 2P', 'BOUNCE 1P', 'BOUNCE 2P', 'ULTIMATE 1P', 'ULTIMATE 2P', 'SIMPLE 1P', 'SIMPLE 2P'], left: ['LEFT HARD', 'LEFT EASY'], right: ['RIGHT HARD', 'RIGHT EASY'],
     help: [['FLY, AND FIRE AT THE', 'SHIELD TO BREAK IT.'], ['A MISSILE HUNTS YOU, AND', 'THE SWIRL FLIES AT YOU.'], ['HIT THE QOTILE WITH THE', 'CANNON, THEN GET CLEAR.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=866
     md5: ['0805366f1b165a64b6d4df20d2c39d25', '136f75c4dd02c29283752b7e5799f978'],
-    title: ['BERZERK'],
+    title: ['BERZERK'], guide: 'BERZERK',
     help: [['RUN, AND FIRE THE WAY YOU', 'FACE. TOUCH NO WALLS.'], ['ROBOTS SHOOT AT YOU, AND', 'EVIL OTTO COMES BOUNCING.'], ['SHOOT ROBOTS, THEN LEAVE', 'BY A GAP IN THE WALL.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=969
     md5: ['0f643c34e40e3f1daafd9c524d3ffe64', 'e4bff1d5df70163c0428a1ead309c22d'],
-    title: ['DEFENDER'], left: ['LEFT SLOW', 'LEFT FAST'], right: ['RIGHT SLOW', 'RIGHT FAST'],
+    title: ['DEFENDER'], guide: 'DEFENDER', first: 1, left: ['LEFT SLOW', 'LEFT FAST'], right: ['RIGHT SLOW', 'RIGHT FAST'],
     help: [['FLY WITH THE STICK, AND', 'PRESS FIRE TO SHOOT.'], ['LANDERS CARRY PEOPLE OFF', 'AND TURN INTO MUTANTS.'], ['SHOOT THE LANDERS AND', 'CATCH ANYONE WHO FALLS.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=1442
     md5: ['0c80751f6f7a3b370cc9e9f39ad533a7', 'cbe5a166550a8129a5e6d374901dffad'],
@@ -52,7 +54,7 @@ const GAMES = [
     help: [['TURN THE PADDLE TO MOVE', 'YOUR SHIELD.'], ['A FIREBALL BOUNCES ABOUT', 'AND BREAKS THE CASTLES.'], ['BE THE LAST ONE LEFT. FIVE', 'BATTLES WIN THE WAR.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=927
     md5: ['30e0ab8be713208ae9a978b34e9e8e8c', 'a7b96a8150600b3e800a4689c3ec60a2'],
-    title: ['CIRCUS', 'ATARI'], left: ['FAST CLOWNS', 'SLOW CLOWNS'], paddles: true,
+    title: ['CIRCUS', 'ATARI'], guide: 'CIRCUS', left: ['FAST CLOWNS', 'SLOW CLOWNS'], paddles: true,
     help: [['TURN THE PADDLE TO MOVE', 'THE SEESAW.'], ['ONE CLOWN LANDS AND THE', 'OTHER FLIES UP.'], ['POP THE BALLOONS. THERE', 'ARE FIVE CLOWNS TO LOSE.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=1190
     md5: ['22675cacd9b71dea21800cbf8597f000', '3eae062a9b722bda1255d474a87eca5c', '890c13590e0d8d5d6149737d930e4d95', 'f060826626aac9e0d8cda0282f4b7fc3'],
@@ -64,11 +66,11 @@ const GAMES = [
     help: [['STEER. YOU NEVER STOP, AND', 'YOU LEAVE A WALL BEHIND.'], ['THE OTHER ONE BUILDS A', 'WALL TOO.'], ['MAKE THEM HIT A WALL. TEN', 'POINTS WIN.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=1076
     md5: ['09e1ecf9bd2a3030d5670dba7a65e78d', 'f0a6e99f5875891246c3dbecbf2d2cea'],
-    title: ['HAUNTED', 'HOUSE'], left: ['NO LIGHTNING', 'LIGHTNING'],
+    title: ['HAUNTED', 'HOUSE'], guide: 'HAUNTED', left: ['NO LIGHTNING', 'LIGHTNING'],
     help: [['WALK IN THE DARK. FIRE', 'LIGHTS A MATCH.'], ['SPIDERS, A BAT, A GHOST:', 'ANY CAN SCARE YOU DEAD.'], ['BRING THE URN, IN THREE', 'BITS, TO THE FRONT DOOR.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=1380
     md5: ['5de8803a59c36725888346fdc6e7429d', 'a9531c763077464307086ec9a1fd057d', 'dbb10b904242fcfb8428f372e00c01af', 'fd10915633aea4f9cd8b518a25d62b55'],
-    title: ['SUPERMAN'], left: ['FIND LOIS', 'LOIS COMES'], right: ['FAST CROOKS', 'SLOW CROOKS'],
+    title: ['SUPERMAN'], guide: 'SUPERMAN', left: ['FIND LOIS', 'LOIS COMES'], right: ['FAST CROOKS', 'SLOW CROOKS'],
     help: [['FLY WITH THE STICK. HOLD', 'FIRE TO SEE NEXT DOOR.'], ['KRYPTONITE TAKES YOUR', 'POWERS. LOIS HAS THE CURE.'], ['JAIL SIX CROOKS, MEND THE', 'BRIDGE, BE CLARK AGAIN.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=1437
     md5: ['107cc025334211e6d29da0b6be46aec7', '6e59dd52f88c00d5060eac56c1a0b0d3'],
@@ -149,6 +151,7 @@ export const HEADS = ['WHAT YOU DO', 'WHAT IT DOES', 'THE AIM'];
 // where a game's guide for a phone is: site/M/<name>/, written from src/guides.mjs. Capitals pack smaller in a QR code
 export const guideAt = (name) => 'HTTPS://TITLE-CART.RETROVERSE.STUDIO/M/' + name;
 export const known = (rom) => { const m = md5(rom); return GAMES.find((g) => g.md5.includes(m)) ?? null; };
+export const firstOf = (rom) => { const m = md5(rom), f = GAMES.find((g) => g.md5.includes(m))?.first ?? 0; return typeof f === 'object' ? f[m] ?? 0 : f; };
 export { GAMES };
 // a page of words as full as it can be, to see whether this game leaves room for one
 export const FULL = { parts: [0, 1, 2].map((i) => ({ head: HEADS[i], lines: ['THE QUICK BROWN FOX RUNS', 'OVER A LAZY DOG, TWICE.'].map((t) => t.slice(i) + 'ABC'.slice(0, i)) })) };

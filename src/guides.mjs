@@ -141,6 +141,163 @@ const GUIDES = {
     ],
     manual: 'https://atariage.com/manual_html_page.php?SoftwareID=1442',
   },
+  ADVENT: {
+    name: 'Adventure', by: 'Atari', players: 'One player, with a joystick in the left socket.', hush: true,
+    aim: 'Find the Enchanted Chalice and carry it into the Golden Castle.',
+    controls: [
+      ['The stick', 'Moves you. Go off the edge of the screen through a gap to reach the next place.'],
+      ['Picking up', 'Walk into a thing and you have it. You can carry one thing at a time.'],
+      ['The button', 'Drops what you are carrying.'],
+      ['If a dragon eats you', 'Press RESET. You are back at the Golden Castle and everything is where you left it, but any dragons you killed are alive again.'],
+    ],
+    switches: [['Left A', 'Dragons bite at once.'], ['Left B', 'Dragons wait a moment before they bite, so you can get away.'], ['Right A', 'Dragons run away from the sword.'], ['Right B', 'Dragons are not afraid of the sword.']],
+    switchnote: 'Here the two switches do different jobs.',
+    games: [
+      ['Three levels', [[1, 'A small kingdom', 'No bat'], [2, 'The whole kingdom', 'Everything starts in the same place each time'], [3, 'The whole kingdom', 'Everything starts somewhere new each time']]],
+      ['Things', [['Keys', 'Each opens the castle of its own colour. Touch the gate with it.'], ['Sword', 'Touch a dragon with it to kill the dragon.'], ['Bridge', 'Lay it across a wall and walk through. If you get stuck in it, press the button.'], ['Magnet', 'Pulls things to it, even out of a wall.'], ['Chalice', 'What you came for.']]],
+      ['Creatures', [['Yorgle', 'The yellow dragon. Afraid of the gold key.'], ['Grundle', 'The green dragon. Mean.'], ['Rhindle', 'The red dragon, and the fastest.'], ['The bat', 'Steals what you are carrying and leaves you something else, which may be a live dragon.']]],
+    ],
+    manual: 'https://atariage.com/manual_html_page.php?SoftwareLabelID=1',
+  },
+  SUPERMAN: {
+    name: 'Superman', by: 'Atari, 1979', players: 'One or two players, with joysticks. Alone, either socket will do.', hush: true,
+    aim: 'Put Lex Luthor and his five crooks in jail, mend the bridge, change back into Clark Kent and get to the Daily Planet. The clock at the top is your score, so be quick. It starts when you first move.',
+    controls: [
+      ['The stick', 'Flies you, in any direction. Let go and you come down to land.'],
+      ['On foot', 'Clark Kent can only walk. So can Superman after kryptonite.'],
+      ['Carrying', 'Fly into a crook, a piece of the bridge or Lois Lane to pick them up. Land to let go.'],
+      ['Jail', 'Fly through the bars with a crook. One of the marks at the top goes out.'],
+      ['The button and the stick', 'X-ray vision: you see the next screen that way without going there. The satellites keep moving while you look.'],
+      ['The phone booth', 'Changes Clark Kent into Superman, and back again.'],
+    ],
+    switches: [['Left A', 'After kryptonite, you have to go and find Lois.'], ['Left B', 'Lois comes to you.'], ['Right A', 'Crooks and satellites are twice as fast.'], ['Right B', 'Crooks and satellites are slower.']],
+    switchnote: 'Here the two switches do different jobs.',
+    games: [
+      ['Ways to play', [['Alone', 'One stick does it all.'], ['Two players', 'You share Superman. The left player has the say over left and right, and the right player over up and down.']]],
+      ['Who and what', [['Satellites', 'There are three, made of kryptonite, and they come after you. One touch and you cannot fly or carry.'], ['Lois Lane', 'Her touch gives you your powers back.'], ['Helicopter', 'Carries Lois about. It also takes things, and that may help you or not.'], ['The bridge', 'Three pieces. Put them all back in the gap.']]],
+    ],
+    manual: 'https://atariage.com/manual_html_page.php?SoftwareID=1380',
+  },
+  HAUNTED: {
+    name: 'Haunted House', by: 'Atari', players: 'One player, with a joystick in the left socket.', hush: true,
+    aim: 'Find the three pieces of a magic urn in a dark house with four floors, and carry the urn back to the front door. You have nine lives. The fewer matches you use and the more lives you keep, the better you did.',
+    controls: [
+      ['The stick', 'Moves you. In the dark, all you see of yourself is your eyes.'],
+      ['The button', 'Lights a match, so you can see what is near you. You never run out. It also drops what you are carrying, if a match is already lit.'],
+      ['Picking up', 'Touch a thing and you have it. You can carry one thing at a time, so touching another swaps them. Pieces of the urn join up.'],
+      ['Stairs', 'Push along them. When you reach the end, push the other way to come out.'],
+      ['The numbers', 'Matches used on the left, the floor you are on in the middle, lives on the right.'],
+    ],
+    switches: [['Left A', 'No lightning.'], ['Left B', 'Lightning shows you the room now and then.']],
+    switchnote: 'The right switch does nothing in this game.',
+    games: [
+      ['Each harder than the last', [[1, 'You can see the walls, and there are no doors'], [2, 'It is dark, and there are doors'], [3, 'Some doors are locked, and there is a master key'], [4, 'The key is somewhere new each time'], [5, 'Two more spiders, so five creatures'], [6, 'All five follow you from room to room'], [7, 'The bat takes what you are carrying and hides it'], [8, 'Creatures are faster, and the scepter does not stop the ghost'], [9, 'A different house, where locked doors stop nobody but you']]],
+      ['What is in there', [['Spiders', 'Slow.'], ['Bat', 'Fast.'], ['Ghost', 'Very fast. Walls and locked doors do not stop it.'], ['Any of them', 'One touch costs a life, and your match goes out when they come in.'], ['Scepter', 'While you carry it they cannot see you.'], ['Master key', 'Opens the locked doors while you carry it.']]],
+    ],
+    manual: 'https://atariage.com/manual_html_page.php?SoftwareID=1076',
+  },
+  YARS: {
+    name: "Yars' Revenge", by: 'Atari, 1982', players: 'One player, or two taking turns, with joysticks. Alone, use the left socket.',
+    aim: 'You are a Yar, a flying scout. Make a hole in the shield, then hit the Qotile behind it with your big cannon. You have four Yars.',
+    controls: [
+      ['The stick', 'Flies you. Go off the top and you come back at the bottom.'],
+      ['The button', 'Shoots the way you are facing. Shots break the shield, but only the cannon hurts the Qotile.'],
+      ['Eating', 'Push against the shield to eat it, one cell at a time.'],
+      ['The cannon', 'Eat a cell or touch the Qotile and it appears at the left, level with you. Line it up, press the button and get out of its way. It kills you too.'],
+      ['The glittering strip', 'The missile cannot hurt you there. You cannot shoot from it, and the Swirl can still get you.'],
+      ['The next turn', 'Press the button.'],
+    ],
+    switches: [['A', 'The Swirl is faster, and the cannon and the missile destroy each other if they meet.'], ['B', 'The normal game.']],
+    switchnote: 'The left switch is for the left player and the right switch for the right player.',
+    score: [['A cell you shoot', '69'], ['A cell you eat', '169'], ['The Qotile', '1,000'], ['The Swirl before it flies', '2,000'], ['The Swirl in the air', '6,000 and another Yar']],
+    gamesnote: 'The game numbers them from 0, and is set to 2 when it is switched on. The menu that Title Cart adds counts from 1 in its own order, so go by the names there: Simple, Normal, Bounce and Ultimate.',
+    games: [
+      ['The games', [[0, 'One player', 'Simple, with a slow missile'], [1, 'Two players', 'The same as 0'], [2, 'One player', 'Normal'], [3, 'Two players', 'The same as 2'], [4, 'One player', 'Bounce: the cannon comes back at you off the shield'], [5, 'Two players', 'The same as 4'], [6, 'One player', 'Ultimate Yars'], [7, 'Two players', 'Ultimate Yars']]],
+      ['What is after you', [['Missile', 'There is always one, and it follows you.'], ['Swirl', 'The Qotile turns into it, winds up and flies at you.']]],
+      ['Ultimate Yars', [['The cannon', 'You have to earn it. Collect five TRONs, then bump into the left edge of the screen.'], ['Eat a cell', '1 TRON'], ['Touch the Qotile', '2 TRONs'], ['Catch your own shot', '4 TRONs, when the cannon has bounced off the shield'], ['Counting', 'The game does not show how many you have. You lose them all when you die.']]],
+    ],
+    manual: 'https://atariage.com/manual_html_page.php?SoftwareID=1452',
+  },
+  DEFENDER: {
+    name: 'Defender', by: 'Atari, 1982', players: 'One player, or two taking turns, with joysticks. Alone, use the left socket.',
+    aim: 'Shoot the aliens and save the five people in the city. You have three ships and three smart bombs, and get another of each every 10,000 points.',
+    controls: [
+      ['The stick', 'Flies you, in any direction.'],
+      ['The button', 'Fires. You never run out.'],
+      ['Smart bomb', 'Fly down behind the city and press the button. It destroys every alien on the screen.'],
+      ['Hyperspace', 'Fly up behind the scanner at the top and press the button. You come out somewhere else, which may be worse.'],
+      ['Saving people', 'Shoot the Lander that is carrying one off, then fly into the person as they fall. While you hold somebody, no Lander can take another.'],
+      ['The scanner', 'The box at the top shows what is around you, off the screen.'],
+    ],
+    switches: [['A', 'You climb and dive slowly.'], ['B', 'You climb and dive fast.']],
+    switchnote: 'The left switch is for the left player and the right switch for the right player.',
+    score: [['Lander, Mutant', '150'], ['Baiter', '200'], ['Bomber', '250'], ['Swarmer', '500'], ['Pod', '1,000'], ['You shoot a Lander and the person falls safely', '250 in all'], ['You catch them', '500 in all'], ['You catch them and take them back', '1,000 in all'], ['Each person alive when a wave ends', '100']],
+    gamesnote: 'For two players, add 10. Game 1 for two is game 11, and so on up to 20.',
+    games: [
+      ['One player', [[1, 'Quite fast', 'From wave 1'], [2, 'Fast', 'From wave 1'], [3, 'Mutants', 'From wave 1'], [4, 'Quite fast', 'From wave 3'], [5, 'Fast', 'From wave 3'], [6, 'Mutants', 'From wave 3'], [7, 'Quite fast', 'From wave 5'], [8, 'Fast', 'From wave 5'], [9, 'Mutants', 'From wave 5'], [10, 'Slow', 'For children']], 'The Mutants games are for practice, and very fast.'],
+      ['The aliens', [['Lander', 'Carries people off. If it gets away with one, they come back as a Mutant.'], ['Mutant', 'Fast, and comes straight for you.'], ['Bomber', 'Leaves mines behind it.'], ['Pod', 'Bursts into Swarmers when you hit it. A smart bomb is better.'], ['Swarmer', 'Small and fast, in fours.'], ['Baiter', 'Hunts you down.']], 'Lose all five people and the city goes, and everything is a Mutant. They and the city come back after every fifth wave.'],
+    ],
+    manual: 'https://atariage.com/manual_html_page.php?SoftwareID=969',
+  },
+  MISSILE: {
+    name: 'Missile Command', by: 'Atari, 1981', players: 'One player, or two taking turns, with joysticks. Alone, use the left socket.',
+    aim: 'Missiles are falling on your six cities. Burst your own in front of them. The game ends when the last city goes. Every 10,000 points gives you another city.',
+    controls: [
+      ['The stick', 'Moves the sight.'],
+      ['The button', 'Sends a missile, which bursts where the sight was. You can have three in the air at once.'],
+      ['Your missiles', 'You have 30 for each wave, and the base holds ten at a time. If the base is hit, you lose what was in it.'],
+    ],
+    switches: [['A', 'Your missiles are slow.'], ['B', 'Your missiles are fast.']],
+    switchnote: 'The left switch is for the left player and the right switch for the right player.',
+    score: [['A missile', '25'], ['A cruise missile', '125'], ['Each missile you have left', '5'], ['Each city you have left', '100'], ['Waves 3 and 4', 'All of it twice over'], ['Waves 5 and 6', '3 times'], ['Waves 7 and 8', '4 times'], ['Waves 9 and 10', '5 times'], ['Wave 11 onwards', '6 times']],
+    gamesnote: 'For two players, add 17. Game 1 for two is game 18, and so on up to 34.',
+    games: [
+      ['From wave 1', [[1, 'Slow sight', 'Plain cruise missiles'], [2, 'Fast sight', 'Plain cruise missiles'], [3, 'Slow sight', 'Smart cruise missiles'], [4, 'Fast sight', 'Smart cruise missiles']]],
+      ['The same four, further on', [['5 to 8', 'From wave 7'], ['9 to 12', 'From wave 11'], ['13 to 16', 'From wave 15']]],
+      ['For children', [[17, 'Slow sight', 'Fewer missiles, and slower']]],
+      ['Cruise missiles', [['When', 'After the sixth wave.'], ['Plain', 'They fly straight.'], ['Smart', 'They steer around your bursts. Put the sight right on them.']]],
+    ],
+    manual: 'https://atariage.com/manual_html_page.php?SoftwareID=1154',
+  },
+  BERZERK: {
+    name: 'Berzerk', by: 'Atari, 1982', players: 'One player, with a joystick in the left socket.',
+    aim: 'Shoot the robots, then get out through a gap in the wall. There is always another maze. You have three lives.',
+    controls: [
+      ['The stick', 'Runs, in eight directions.'],
+      ['The button', 'Fires the way you last moved. Hold it down and you stand still, and the stick aims.'],
+      ['What kills you', 'The walls, the robots\' shots, and Evil Otto.'],
+    ],
+    switchnote: 'The difficulty switches do nothing in this game.',
+    score: [['Each robot, whoever destroys it', '50'], ['Every robot in the maze gone', '10 more for each']],
+    games: [
+      ['Another life every 1,000 points', [[1, 'No Otto'], [2, 'Otto can be shot'], [3, 'Otto cannot be hurt']]],
+      ['Another life every 2,000 points', [[4, 'No Otto'], [5, 'Otto can be shot'], [6, 'Otto cannot be hurt']]],
+      ['No more lives', [[7, 'No Otto'], [8, 'Otto can be shot'], [9, 'Otto cannot be hurt']]],
+      ['The robots do not shoot', [[10, 'Otto cannot be hurt'], [11, 'Otto can be shot'], [12, 'No Otto', 'For children']], 'Another life every 1,000 points.'],
+      ['Who is who', [['Robots', 'They only shoot straight, never from corner to corner. In the first maze they do not shoot at all.'], ['Evil Otto', 'A bouncing face. He comes in where you did, and after you. Shoot him, in the games where you can, and he is back in a few seconds.']], 'Robots destroy each other if they collide, and Otto destroys them too. Get them between you and him.'],
+    ],
+    manual: 'https://atariage.com/manual_html_page.php?SoftwareID=866',
+  },
+  CIRCUS: {
+    name: 'Circus Atari', by: 'Atari, 1980', players: 'One or two players, with paddles in the left socket.',
+    aim: 'Catch each clown on the seesaw to throw the other one up into the balloons. You have five clowns.',
+    controls: [
+      ['The knob', 'Moves the seesaw. If nothing happens, try the other paddle of the pair.'],
+      ['The button', 'Sends out a clown. While one is in the air, it tips the seesaw the other way.'],
+      ['Where to catch', 'On the empty end. Out at the very edge throws the other clown highest.'],
+    ],
+    switches: [['A', 'Clowns are fast.'], ['B', 'Clowns are slower.']],
+    switchnote: 'Alone, use the left switch. The manual does not say what the right one does.',
+    score: [['Red balloon, top row', '10'], ['Blue balloon, middle row', '5'], ['White balloon, bottom row', '2'], ['The whole top row', '100 and another clown'], ['The whole middle row', '50'], ['The whole bottom row', '20'], ['Each bounce', '1']],
+    gamesnote: 'Games 1 to 6 are for one or two players, and SELECT on the console goes through both. Title Cart numbers them that way on its menu, from 1 to 14.',
+    games: [
+      ['Breakout Circus', [[1, 'Plain', '1 and 2 on the menu'], [2, 'Blocks in the way', '3 and 4']], 'Clowns bounce off the balloons. A row comes back when you have popped all of it.'],
+      ['Breakthru Circus', [[3, 'Plain', '5 and 6 on the menu'], [4, 'Blocks in the way', '7 and 8']], 'Clowns go on through the balloons, which is easier.'],
+      ['All three rows', [[5, 'Plain', '9 and 10 on the menu'], [6, 'Blocks in the way', '11 and 12']], 'No row comes back until every balloon is gone. Then you get 170 points and another clown.'],
+      ['Two players only', [[7, 'Plain', '13 on the menu'], [8, 'Blocks in the way', '14']], 'You share one set of balloons, and each have your own score.'],
+    ],
+    manual: 'https://atariage.com/manual_html_page.php?SoftwareID=927',
+  },
 };
 
 // a game's number, what it is and what is different about it. A line with no number is a heading for something, and has one wide column after it
@@ -159,7 +316,7 @@ const page = (g) => `<!doctype html>
 *{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:18px/1.5 "Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
 header,main,footer{padding:24px max(20px,calc(50vw - 340px))}header{background:var(--sun)}h1{font-size:44px;line-height:1;letter-spacing:-.02em;margin:0 0 6px}header p{margin:0;font-weight:600}
 h2{font-size:24px;line-height:1.2;margin:30px 0 8px}main h2:first-child{margin-top:4px}h3{font-size:18px;margin:22px 0 2px}p{margin:0 0 12px}
-dl{margin:0}dt{font-weight:700}dd{margin:0 0 10px}.wide td:first-child{width:6.2em}.wide td:nth-child(2){width:auto}.pts td:first-child{width:50%;font-weight:400}.pts td:nth-child(2){width:50%;font-weight:700}.note{color:var(--soft);font-size:16px;margin:0 0 4px}
+dl{margin:0}dt{font-weight:700}dd{margin:0 0 10px}.wide td:first-child{width:6.2em}.wide td:nth-child(2){width:auto}.pair td:nth-child(2){width:auto}.pts td:first-child{width:50%;font-weight:400}.pts td:nth-child(2){width:50%;font-weight:700}.note{color:var(--soft);font-size:16px;margin:0 0 4px}
 table{border-collapse:collapse;width:100%;font-size:16px}td{padding:7px 10px 7px 0;border-top:1px solid var(--line);vertical-align:top}td:first-child{font-weight:700;width:2.4em}td:nth-child(2){width:36%}small{color:var(--soft);font-size:15px;display:block}
 a{color:var(--blue)}.btn{display:flex;align-items:center;justify-content:center;min-height:52px;margin:28px 0 8px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}
 footer{background:var(--sky);font-size:15px}
@@ -168,12 +325,12 @@ footer{background:var(--sky);font-size:15px}
 <body>
 <header><h1>${g.name}</h1><p>${g.by}. How to play it on the Atari 2600.</p></header>
 <main>
-<h2>The aim</h2><p>${g.aim}</p><p>${g.players}</p>
+<h2>The aim</h2><p>${g.aim}</p><p>${g.players}</p>${g.hush ? '<p>This page does not say where things are. The manual gives some of it away.</p>' : ''}
 <h2>What you do</h2><dl>${g.controls.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
 <h2>The switches</h2><p>${g.switchnote}</p>${g.switches ? `<dl>${g.switches.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` : ''}
 ${g.score ? `<h2>Points</h2><table class="pts">${g.score.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>` : ''}
 <h2>The games</h2>${g.gamesnote ? `<p>${g.gamesnote}</p>` : ''}
-${g.games.map(([name, list, note]) => `<h3>${name}</h3>${note ? `<p class="note">${note}</p>` : ''}<table${typeof list.at(-1)[0] === 'string' ? ' class="wide"' : ''}>${list.map(row).join('')}</table>`).join('\n')}
+${g.games.map(([name, list, note]) => `<h3>${name}</h3>${note ? `<p class="note">${note}</p>` : ''}<table${typeof list.at(-1)[0] === 'string' ? ' class="wide"' : list.every((l) => !l[2]) ? ' class="pair"' : ''}>${list.map(row).join('')}</table>`).join('\n')}
 <a class="btn" href="${g.manual}">Read the whole manual on AtariAge</a>
 </main>
 <footer><p>A short guide in our own words, for cartridges made with <a href="https://title-cart.retroverse.studio/">Title Cart</a>. It was written by generative AI models from the manual, under the direction of Michael Borck of <a href="https://retroverse.studio/">RetroVerse Studios</a>. <a href="https://github.com/retroverse-studios/title-cart/blob/main/AI-USE.md">AI-USE.md</a> has the details.</p><p>Thanks to the people who typed out the manuals for AtariAge. This page is not made or approved by Atari or any other game company, and names of games are their owners' trademarks.</p></footer>

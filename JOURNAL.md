@@ -105,3 +105,9 @@ Binary to Atari can now make a 4K cartridge of a conversion and send it here, so
 - *Surround*: the typed-up table gives game 10 speed and game 3 three players. The settings the game keeps say otherwise.
 
 ***Warlords* has its 23 games.** It ignores a press that comes within about half a second of the last. The first repair counted *Carnival*, *Kaboom!* and five others as six games when they have two, because a clock was mixed in. Looking at the screens showed it, and the count now checks for that.
+
+**Eight more guides.** *Adventure*, *Berzerk*, *Circus Atari*, *Defender*, *Haunted House*, *Missile Command*, *Superman* and *Yars' Revenge*. Michael asked for no spoilers, so the three where you explore say what things do and not where they are, and warn that the manual gives some of it away.
+
+**The menu had three games in the wrong order.** Checking the guides against the cartridges showed it. The menu begins with whatever SELECT is on when the console is switched on, and that is not always game 1. *Defender* begins at game 20, which is for two children, so number 1 on the menu played that. The PAL *Adventure* begins at level 2, so the menu's names for its levels were each one out. Both now start at game 1. *Yars' Revenge* begins at its normal game, 2, and still does, but the menu now names them.
+
+*Yars' Revenge* pays 169 for a cell that is eaten. The manual gives 69 and a bonus of 100 without saying whether they add up. Six cells eaten in the emulator came to 1,014.
