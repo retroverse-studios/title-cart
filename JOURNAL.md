@@ -81,3 +81,13 @@ Binary to Atari can now make a 4K cartridge of a conversion and send it here, so
 **A QR code for the manual.** Michael asked whether the foot of the page could lead to a QR code for an online manual. Down shows it and fire goes back, so nobody opens it when they meant to leave. It opens a guide of our own, in our own words, which links to the manual on AtariAge. *Combat* came first, alone, so that he could scan it before the other guides are written. Apple's code reader read all 60 test pictures with the code between about 140 and 475 dots wide, turned, blurred and speckled. No phone or television was used for that. The first build drew three TV lines too many, which the check beside the original caught.
 
 **Scanned.** Michael opened the *Combat* cartridge in Stella and his phone read the code. The trial file would not open at first: it was named `.bin`, which a Mac takes for an old kind of archive. The page had always saved most files that way, and now saves them as `.a26`.
+
+## 29 December 2026: a link of your own
+
+**Asked.** Whether people could put their own manual's address in the code, and where we would stand if one was malicious. Three ways were on the table: our guide, our guide with their link in it, or their link alone. The middle one was dropped. Their link would have had to travel inside an address of ours, so anybody could have made a title-cart.retroverse.studio address that showed a bad site under our name. Michael agreed, and asked for https only.
+
+**The size of the code.** *Combat*'s guide fits 25 squares by 25 because its address is short and in capitals. A link of somebody's own needs small letters, so there is now a second size, 33 by 33, with room for 78 characters. Both are big blocks and not sprites. Sprites would allow a finer code, and need more of the cartridge.
+
+**The code without the page.** *Surround* has no room for how to play, and does have room for a code, so down can go straight there. *Air-Sea Battle* and *Space Invaders* are too full for both as they are filled in.
+
+**Scanned.** Michael's phone read the larger code from Stella, and it opened.

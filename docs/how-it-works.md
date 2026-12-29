@@ -32,7 +32,18 @@ The result has two banks of 4K. One is the game. The other holds the title ([`sr
 
 **How to play.** Ten lines of about 24 letters, stored as a picture of 600 bytes. An ordinary 2600 sprite trick shows 48 dots across, and this needs 96, so one TV line shows every other strip and the next line shows the rest. The method is the one our other cartridges use. If a game leaves no room for the page, it gets its title and menu without it. *Surround* is one. In a full cartridge the page also costs some of the moments a game can open from (see Starting): *Space Invaders* always opens from the same one.
 
-**The QR code.** For a game with a guide on this site, one more push down shows a code for a phone. It is 25 squares by 25, each square 4 dots wide and 6 TV lines high, drawn with the playfield, so it is steady and fills most of the screen. The page works the code out ([`src/qr.js`](../src/qr.js)) and the cartridge holds only the picture, 124 bytes. The address is in capitals because they pack smaller. It points at our own site and not at AtariAge, because a saved cartridge cannot be changed: if a manual moves, the guide's link can be put right. So a guide at `site/M/` may be rewritten but never moved.
+**The QR code.** One more push down shows a code for a phone. If there is no room for how to play, or no words for it, down on the title goes straight to the code. It is drawn with the playfield, in big blocks, so it is steady and fills most of the screen, and its program is short. The page works the code out ([`src/qr.js`](../src/qr.js)) and the cartridge holds only the picture.
+
+| Size | Each square | Room for an address | Picture |
+| --- | --- | --- | --- |
+| Version 2, 25 squares by 25 | 4 dots by 6 TV lines | 32 characters, or 47 all in capitals | 124 bytes |
+| Version 4, 33 squares by 33 | 4 dots by 5 TV lines | 78 characters | 185 bytes |
+
+The smaller one that fits is used. An address short enough also gets the tougher level, M, which still reads with about 15% of it spoiled; the rest get L, about 7%.
+
+Our own guides' addresses are in capitals because they pack smaller. They point at our site and not at AtariAge, because a saved cartridge cannot be changed: if a manual moves, the guide's link can be put right. So a guide at `site/M/` may be rewritten but never moved.
+
+**A person's own link** ([`src/link.js`](../src/link.js)) has to be `https`, name a real site, hold no user name or password, and fit. It goes in the code as it is and does not pass through our site, so no address of ours can be made to open somebody else's page. The page names the site it opens. A link that hands a game to Title Cart cannot bring an address for the code with it.
 
 **The name of the file.** Emulators guess an 8K file's kind from bytes the other kinds often contain, and some games hold those by chance. [`src/ending.js`](../src/ending.js) looks for them. A file that would be mistaken is saved as `.f8` or `.084`. The rest are saved as `.a26`, not `.bin`, because a Mac takes `.bin` for an old kind of archive and does not open it in Stella. The bytes to look for are those published in the sources of Stella and of the UnoCart.
 

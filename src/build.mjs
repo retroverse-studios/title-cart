@@ -19,7 +19,7 @@ const notices = () => [...used].sort().map((d) => {
   return `${p.name} ${p.version} (${typeof p.license === 'string' ? p.license : p.license?.type})\n\n${f ? fs.readFileSync(d + '/' + f, 'utf8').trim() : readme}`;
 }).join('\n\n----\n\n').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const pal = [...createRequire(import.meta.url)('6502.ts/lib/machine/stella/tia/palette').NTSC].slice(0, 128).map((v) => [v & 255, v >> 8 & 255, v >> 16 & 255].map((b) => b.toString(16).padStart(2, '0')).join('')).join('');
-const inside = { WORKER: await bundle('worker.js'), ENGINE: await bundle('engine.js'), PLAYER: await bundle('player.js'), PART: fs.readFileSync('build/part.json', 'utf8'), PALETTE: pal, GLYPHS: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -.,!\\'/+&?:" };
+const inside = { WORKER: await bundle('worker.js'), ENGINE: await bundle('engine.js'), PLAYER: await bundle('player.js'), PART: fs.readFileSync('build/part.json', 'utf8'), PALETTE: pal, LINK: fs.readFileSync('src/link.js', 'utf8').replace(/^export /gm, '').replace('LONGEST', 'LINKMAX').replaceAll('LONGEST', 'LINKMAX'), GLYPHS: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -.,!\\'/+&?:" };
 inside.NOTICES = notices();
 let page = fs.readFileSync('page/page.html', 'utf8');
 for (const [k, v] of Object.entries(inside)) page = page.replace(new RegExp(`/\\*${k}\\*/(null)?`), () => k === 'NOTICES' ? v : v.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--'));

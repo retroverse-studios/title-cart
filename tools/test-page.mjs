@@ -26,12 +26,18 @@ if (rom) {
     await c.js(`(() => { const i = [...document.querySelectorAll('#parts input:not(.head)')]; i.forEach((e) => { e.value = 'HOW TO PLAY THIS ONE'; }); i[0].focus(); i[0].dispatchEvent(new Event('input', { bubbles: true })); })()`);
     must(await c.until(`${rows} >= 90`, 8000), 'the television shows how to play while it is being written'); await c.js('document.querySelector("#l1").focus()'); must(await c.until(`${rows} < 90`, 8000), 'and the title again after that');
   } else console.log('      (no room in this one for the page about how to play)');
-  if (await c.js('!document.querySelector("#codeline").hidden')) {   // a game with a guide: its QR code is on from the start, shows on the television when ticked, and the line at the foot follows
+  if (await c.js('!document.querySelector("#codebox").disabled')) {   // the QR code: our guide for a game that has one, a person's own link, or none
     const foot = () => c.js('document.querySelector("#foot").value'), card = `(() => { const c = document.querySelector('#preview'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] > 200 && d[i + 1] > 200 && d[i + 2] > 200; return n / (c.width * c.height); })()`;
-    must(await c.js('document.querySelector("#code").checked') && await foot() === 'DOWN: MANUAL', 'the QR code is on, and the foot of the page says how to reach it'); must(fs.existsSync('site' + new URL(await c.js('document.querySelector("#guide").href')).pathname + 'index.html'), 'its guide is on the site');
-    await c.js('document.querySelector("#code").click()'); must(await foot() === 'SEE MANUAL', 'without the code, the foot says SEE MANUAL'); await c.js('document.querySelector("#code").click()'); must(await c.until(`${card} > .25`, 8000), 'ticked again, the television shows the code');
-    if (process.env.SHOT) await c.shot(process.env.SHOT, true); await c.until('!document.querySelector("#save").disabled');
-  }
+    const choose = (id) => c.js(`document.querySelector("#${id}").focus(), document.querySelector("#${id}").click()`), type = (t) => c.js(`(() => { const i = document.querySelector('#link'); i.focus(); i.value = ${JSON.stringify(t)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`), shut = 'document.querySelector("#save").disabled', note = () => c.js('document.querySelector("#linknote").textContent');
+    const guide = await c.js('document.querySelector("#ours").checked'), pads = await c.js('document.querySelector("#begin").value === "RESET STARTS"'), down = pads ? 'SEE MANUAL' : 'DOWN: MANUAL';
+    if (guide) { must(await foot() === down, 'our guide is chosen, and the foot of the page says how to reach it'); must(fs.existsSync('site' + new URL(await c.js('document.querySelector("#guide").href')).pathname + 'index.html'), 'the guide is on the site'); }
+    else must(await c.js('document.querySelector("#nocode").checked && document.querySelector("#oursline").hidden') && await foot() === 'SEE MANUAL', 'there is no guide for this one, so there is no code to begin with');
+    await choose('own'); must(await c.until(shut, 8000), 'with no address typed yet, it cannot be saved');
+    await type('http://example.com/manual'); must(await c.until(shut, 8000) && /https/.test(await note()), 'an http address is refused: ' + await note());
+    await type('https://atariage.com/manual_html_page.php?SoftwareID=935'); must(await c.until(`!(${shut}) && ${card} > .3`, 8000), 'an https address is taken, and the television shows its code'); must(/atariage\.com/.test(await note()) && await foot() === down, 'and it says which site that opens');
+    if (process.env.SHOT) await c.shot(process.env.SHOT, true);
+    if (process.env.CODE === 'none') await choose('nocode'); else if (guide && process.env.CODE !== 'own') await choose('ours'); await c.wait(500); await c.until(`!(${shut})`);
+  } else console.log('      (no room in this one for a QR code)');
   await c.js('document.querySelector("#save").click()'); await c.until('/Saved/.test(document.querySelector("#msg").textContent)'); await c.wait(1000);
   const out = fs.readdirSync(c.saved).filter((f) => !f.startsWith('downloads.html'));   // (a new Chrome fetches that for itself, on a blank page too)
   must(out.length === 1 && !/\.bin$/.test(out[0]) && fs.statSync(path.join(c.saved, out[0])).size === 8192, 'it saves an 8K file: ' + out);
@@ -45,7 +51,8 @@ const other = c.errors.filter((e) => !/Content Security Policy|Failed to fetch/.
 { // a game handed over in the link, as Binary to Atari does
   const g = new Uint8Array(4096).fill(0xea); g.set([0x78, 0xd8, 0xa2, 0xff, 0x9a, 0x4c, 0x05, 0xf0]); g.set([0x00, 0xf0, 0x00, 0xf0], 0xffc);
   const b64 = Buffer.from(g).toString('base64url');
-  await c.send('Page.navigate', { url: 'about:blank' }); await c.wait(300); await c.send('Page.navigate', { url: pathToFileURL(path.resolve('site/title-cart.html')).href + '#rom=' + b64 + '&name=handed%20over.a26' }); await c.wait(1500);
+  await c.send('Page.navigate', { url: 'about:blank' }); await c.wait(300); await c.send('Page.navigate', { url: pathToFileURL(path.resolve('site/title-cart.html')).href + '#rom=' + b64 + '&name=handed%20over.a26&link=https://bad.example/&own=https://bad.example/&code=own' }); await c.wait(1500);
+  must(await c.js('!document.querySelector("#link").value && document.querySelector("#nocode").checked'), 'a link cannot bring an address for the QR code with it');
   must(await c.js('document.querySelector("#which").textContent') === 'handed over.a26' && !(await c.js('location.hash')), 'a game in the link opens, and the link is cleared: ' + await c.js('document.querySelector("#which").textContent'));
 }
 await c.close(); process.exit(bad ? 1 : 0);

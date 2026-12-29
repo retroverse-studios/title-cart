@@ -3,6 +3,7 @@ export { study } from './study.js';
 export { make, helpPage, dots, word, okSmall } from './make.js';
 export { GAMES, HEADS, md5, known, guideAt } from './known.js';
 export { qr, strips } from './qr.js';
+export { ownLink } from './link.js';
 export { demo } from './demo.js';
 export { rig } from './rig.js';
 export { best, prove } from './prove.js';

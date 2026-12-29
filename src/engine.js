@@ -8,6 +8,7 @@ import { known, guideAt, HEADS, FULL } from './known.js';
 import { prove, best } from './prove.js';
 import { ending } from './ending.js';
 import { demo } from './demo.js';
+import { ownLink, LONGEST } from './link.js';
 
 let part = null, rom = null, facts = null, plan = null, proven = new Set(), screen = null, timer = null;
 const NTSC = palette.NTSC, PAL = palette.PAL;
@@ -26,7 +27,10 @@ async function show(made, pal, page) {
   go();
 }
 const stop = () => { screen = null; clearTimeout(timer); };
-const build = (want) => make(rom, facts, { ...dress(want), way: plan.way, select: want.select && plan.back, help: plan.help ? want.help : null, link: plan.help ? want.link : null, rows: want.rows.filter((k) => plan.rows.includes(k)) }, part);
+// the address for the QR code: one of our guides, or a person's own, looked at again here
+const address = (l) => { if (!l || l.own === undefined) return l ? guideAt(l.guide) : null; const o = ownLink(l.own); if (o.error) throw new Error(o.error); return o.url; };
+const WORST = 'https://example.com/'.padEnd(LONGEST, 'a');
+const build = (want) => make(rom, facts, { ...dress(want), way: plan.way, select: want.select && plan.back, help: plan.help ? want.help : null, link: plan.code ? address(want.link) : null, rows: want.rows.filter((k) => plan.rows.includes(k)) }, part);
 const name = (m) => [m.way, m.back, m.help, m.code, m.opts.join()].join();
 
 const JOBS = {
@@ -34,7 +38,7 @@ const JOBS = {
   // before there is a file: our own little cartridge
   async demo({ want }) { stop(); const m = make(demo.rom, demo.facts, { ...dress(want), help: demo.help, figures: demo.figures, way: 'plain', rows: [], select: false, showGames: 12 }, part); await show(m, false); },
   // is it one we have words for? Asked first, so that they are there while the rest goes on
-  async know({ bytes }) { const g = known(bytes); return g && { ...g, md5: undefined, link: g.guide && guideAt(g.guide), help: { parts: g.help.map((lines, i) => ({ head: HEADS[i], lines })) } }; },
+  async know({ bytes }) { const g = known(bytes); return g && { ...g, md5: undefined, help: { parts: g.help.map((lines, i) => ({ head: HEADS[i], lines })) } }; },
   async study({ bytes, rows }) {
     stop(); rom = bytes; facts = null; plan = null; proven = new Set();
     let last = 0; hooks.frame = (s) => { const t = performance.now(); if (t - last > 90) { last = t; picture(s); } };
@@ -43,12 +47,14 @@ const JOBS = {
       const all = ['left', 'right', 'tv'];
       const first = { text: 'TITLE', ramp: Array(16).fill(0x1c), figures: f.figures.slice(0, 2), select: true };
       const used = all.filter((k) => f.uses[k] && rows.includes(k)); let tries = 0;
-      const go = (help) => best(rom, f, { ...first, help, rows: used.length ? used : ['left', 'right'] }, part, () => postMessage({ progress: Math.min(0.98, 0.82 + 0.05 * tries++) }));
+      const go = (help, link) => best(rom, f, { ...first, help, link, rows: used.length ? used : ['left', 'right'] }, part, () => postMessage({ progress: Math.min(0.98, 0.82 + 0.05 * tries++) }));
       let b = await go(FULL);                      // with a page about how to play, unless the cartridge does better without one
       if (b.failed || b.tried.length) { const c = await go(null); if (!c.failed && (b.failed || c.tried.length < b.tried.length)) b = c; }
       if (b.failed) return { ok: false, why: b.tried[0]?.[3] ?? '' };
-      plan = { way: b.way, back: b.back, rows: b.opts.length ? all : [], help: b.help }; proven.add(name(b));
-      return { ok: true, way: b.way, back: b.back, rows: plan.rows, help: plan.help, uses: f.uses, games: b.way === 'plain' ? 1 : f.games, figures: f.figures, pal: f.pal, scheme: b.scheme };
+      // no room for that page may still leave room for the code alone
+      let code = b.help; if (!code) { const c = await go(null, WORST); code = !c.failed && c.tried.length <= b.tried.length; }
+      plan = { code, way: b.way, back: b.back, rows: b.opts.length ? all : [], help: b.help }; proven.add(name(b));
+      return { ok: true, way: b.way, back: b.back, rows: plan.rows, help: plan.help, code: plan.code, uses: f.uses, games: b.way === 'plain' ? 1 : f.games, figures: f.figures, pal: f.pal, scheme: b.scheme };
     } finally { hooks.frame = null; }
   },
   async look({ want, page }) { const m = build(want); await show(m, facts.pal, page); return { free: m.free }; },

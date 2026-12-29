@@ -9,7 +9,7 @@ const at = (base) => {
 };
 const a = at(0xf000), b = at(0xf100), moves = [];
 a.code.forEach((v, i) => { if (v !== b.code[i]) { if (b.code[i] !== v + 1) throw new Error('Byte ' + i + ' is not a high half.'); moves.push(i); } });
-const want = /^(PF[012][LR]|NameCol|Most|Kind|Frames|Size[AB]|Apart|FarEnd|Turns[AB]|Start|Top|Bottom|Extra|Bright|Dull|Hint|Shape[AB]|WordLo|WordHi|Title|Exit|ColA|ColA2|ColB|NameLo|NameHi|Place|HasHelp|Shows|Hinted|Ink|H_\d+|Q_\d)$/;
+const want = /^(PF[012][LR]|NameCol|Most|Kind|Frames|Size[AB]|Apart|FarEnd|Turns[AB]|Start|Top|Bottom|Extra|Bright|Dull|Hint|Shape[AB]|WordLo|WordHi|Title|Exit|ColA|ColA2|ColB|NameLo|NameHi|Place|HasHelp|Shows|Home|QAbove|QRows|QHigh|QLeft|Hinted|Ink|H_\d+|Q_\d)$/;
 const starts = Object.keys(a.sym).filter((n) => /^Piece\d$/.test(n)).sort().map((n) => a.sym[n] - 0xf000);
 const pieces = starts.map((s, i) => { return [s, (a.sym['Before' + (i + 1)] - 0xf000 || a.code.length) - s]; });
 fs.writeFileSync('build/part.json', JSON.stringify({ code: a.code.toString('base64'), pieces, moves, sym: Object.fromEntries(Object.entries(a.sym).filter(([n]) => want.test(n)).map(([n, v]) => [n, v - 0xf000])) }));

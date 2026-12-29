@@ -55,6 +55,7 @@ details summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700}
 .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:300px;overflow:auto;padding:4px}.names label{font-size:14px;color:var(--soft)}
 .part{display:block;margin-top:12px}.part input{margin-bottom:6px;font-size:15px}.part input.head{font-size:14px;min-height:36px;height:36px;border-style:dashed}
 .do{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.do button{flex:1 1 150px;min-height:50px}
+.in{margin:0 0 8px 32px!important}input[type=url]{width:100%;min-height:44px;font:inherit;font-size:16px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
 .hint{font-size:15px;color:var(--soft);margin:6px 0 0}#msg{margin:12px 0 0;min-height:1.6em;font-weight:600}.bad{color:var(--red)!important}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(26px,4vw,60px)}
 table{border-collapse:collapse;width:100%;max-width:640px}td{padding:9px 14px 9px 0;border-top:1px solid var(--line);vertical-align:top}td:first-child{font-weight:700;white-space:nowrap}
@@ -108,13 +109,22 @@ table{border-collapse:collapse;width:100%;max-width:640px}td{padding:9px 14px 9p
 <div id="helpbox">
 <p class="hint" id="helpnote">A page behind the title, for when the manual is long gone. Pushing down past the last line of the menu opens it, and it comes up by itself if nobody touches the title. Leave the lines empty for no page.</p>
 <div id="parts"></div>
-<div id="codeline" class="part" hidden><label class="check"><input type="checkbox" id="code"> <span>Down again shows a QR code</span></label><p class="hint" style="margin-top:0">A phone that reads it opens <a id="guide" target="_blank" rel="noopener">our short guide to this game</a>: the controls, the switches, every game on it, and a link to the whole manual. The phone goes online for that. This page does not.</p></div>
 <label class="part"><span class="lab">At the foot, beside FIRE: BACK</span><input type="text" id="foot" maxlength="14" value="SEE MANUAL" autocomplete="off" spellcheck="false"></label>
 <label class="part"><span class="lab">Takes turns with the line that blinks</span><input type="text" id="hint" maxlength="12" value="DOWN: HELP" autocomplete="off" spellcheck="false"></label>
 <p class="hint">Paddles have no down. For a paddle game, leave that last one empty, and the page comes up by itself.</p>
 </div>
 
-<h3>6. Play it or keep it</h3>
+<h3>6. A QR code for the manual</h3>
+<fieldset id="codebox"><legend hidden>What the code opens</legend>
+<p class="hint" id="codenote">One more push down, and the screen shows a code. A phone that reads it opens a web page. The phone goes online for that. This page does not.</p>
+<label class="check" id="oursline" hidden><input type="radio" name="code" value="ours" id="ours"> <span>Our short guide to this game</span></label>
+<p class="hint in" id="oursnote" hidden>The controls, the switches, every game on it, and a link to the whole manual. <a id="guide" target="_blank" rel="noopener">Read the guide</a></p>
+<label class="check"><input type="radio" name="code" value="own" id="own"> <span>My own link</span></label>
+<div id="ownline" class="in" hidden><input type="url" id="link" inputmode="url" placeholder="https://" aria-label="The address of the manual" autocomplete="off" autocapitalize="none" spellcheck="false"><p class="hint" id="linknote" role="status"></p><p class="hint">The address is in the cartridge for good. If the page it opens ever moves, make the cartridge again.</p></div>
+<label class="check"><input type="radio" name="code" value="none" id="nocode" checked> <span>No code</span></label>
+</fieldset>
+
+<h3>7. Play it or keep it</h3>
 <div class="do" style="margin-top:8px"><button type="button" class="go" id="play">Play here</button><button type="button" id="save">Save the file</button></div>
 </fieldset>
 <p id="msg" role="status">Choose your file first.</p>
@@ -130,7 +140,7 @@ table{border-collapse:collapse;width:100%;max-width:640px}td{padding:9px 14px 9p
 <!--RESULTS-->
 <p>Games bigger than 4K are not done yet. Their own bank switching gets in the way.</p></div>
 <div><h2>Playing</h2>
-<table><tr><td>On the title</td><td>Up and down move between lines, left and right change them, the button starts. Down past the last line shows how to play, and fire goes back. In <i>Combat</i>, down again shows a QR code for a phone</td></tr><tr><td>In the game</td><td>SELECT goes back to the title, where how to play is. The game you were in is lost: an old game uses all the memory the console has, so there is nowhere to keep its place</td></tr><tr><td>Here</td><td>Arrow keys and Space. The second player has I, J, K, L and N</td></tr><tr><td>In Stella</td><td>Arrow keys and Space. F2 is RESET and F1 is SELECT. On a Mac laptop, hold Fn as well</td></tr><tr><td>With paddles</td><td>SELECT changes the game and RESET starts it. Leave the title alone for a quarter of a minute and how to play comes up. Here, the mouse turns the paddle and the right arrow is its button</td></tr><tr><td>Real console</td><td>Copy the saved file to a cartridge that takes ROM files, such as a Harmony</td></tr></table>
+<table><tr><td>On the title</td><td>Up and down move between lines, left and right change them, the button starts. Down past the last line shows how to play, and fire goes back. If there is a QR code, down again shows it</td></tr><tr><td>In the game</td><td>SELECT goes back to the title, where how to play is. The game you were in is lost: an old game uses all the memory the console has, so there is nowhere to keep its place</td></tr><tr><td>Here</td><td>Arrow keys and Space. The second player has I, J, K, L and N</td></tr><tr><td>In Stella</td><td>Arrow keys and Space. F2 is RESET and F1 is SELECT. On a Mac laptop, hold Fn as well</td></tr><tr><td>With paddles</td><td>SELECT changes the game and RESET starts it. Leave the title alone for a quarter of a minute and how to play comes up. Here, the mouse turns the paddle and the right arrow is its button</td></tr><tr><td>Real console</td><td>Copy the saved file to a cartridge that takes ROM files, such as a Harmony</td></tr></table>
 <p style="margin-top:14px">Most come out as F8, the ordinary kind of 8K cartridge. A game that uses the addresses F8 needs comes out as 0840, a rarer kind. Stella knows both, and so does the UnoCart's software. If your cartridge shows nothing for one of those, it may not know 0840.</p>
 <p style="margin-top:14px">The menu starts with the switches as they are set on your console. Once you are playing, the menu's choice is the one that counts.</p>
 <h2>Why there are no games here</h2>
@@ -154,6 +164,7 @@ table{border-collapse:collapse;width:100%;max-width:640px}td{padding:9px 14px 9p
 <script>
 {
 const PART = /*PART*/null, PAL = '/*PALETTE*/', GLYPHS = '/*GLYPHS*/';
+/*LINK*/
 const $ = (id) => document.getElementById(id), colour = (c) => '#' + PAL.substr((c >> 1) * 6, 6);
 const LOOKS = { Sunset: [66, 68, 70, 54, 56, 40, 42, 26, 28, 30], Orange: [34, 36, 38, 38, 40, 40, 42, 42, 44, 46], Red: [64, 66, 66, 68, 68, 70, 72, 74, 76, 78], Violet: [98, 100, 102, 86, 88, 88, 90, 74, 76, 78], Blue: [130, 132, 134, 134, 136, 152, 154, 154, 156, 158], Green: [178, 180, 182, 198, 200, 200, 202, 218, 220, 222], Silver: [4, 4, 6, 6, 8, 8, 10, 10, 12, 14] };
 let mine = null, fileName = '', info = null, player = null, playing = false, busy = false, wrong = '';
@@ -175,8 +186,9 @@ const hue = () => document.querySelector('input[name=hue]:checked').value;
 const ramp = (two) => { const l = LOOKS[hue()]; if ($('solid').checked) return Array(16).fill(l[6]); const at = (f) => l[Math.round(f * 9)], o = Array(16).fill(l[9]); if (two) for (let i = 0; i < 5; i++) o[2 + i] = o[9 + i] = at(i / 4); else for (let i = 0; i < 10; i++) o[3 + i] = at(i / 9); return o; };
 const text = () => [$('l1').value, $('l2').value].map((s) => s.trim()).filter(Boolean).join('\n');
 const picked = () => [...document.querySelectorAll('#figs input:checked')].sort((a, b) => a.dataset.when - b.dataset.when).map((i) => ({ ...info.figures[i.value], turns: $('turns').checked, mirror: $('mirror').checked }));
+const pick = () => document.querySelector('input[name=code]:checked').value;      // what the QR code opens: ours, own or none
 const want = () => ({ text: text(), ramp: ramp(text().includes('\n')), figures: info ? picked() : [], rows: info ? [['left', 'left'], ['right', 'right'], ['tv', 'tvt']].filter(([, id]) => $(id).checked).map(([k]) => k) : [], select: $('back').checked,
-  help: help(), link: known && $('code').checked ? known.link : null, names: [...document.querySelectorAll('#names input')].map((i) => i.value.trim()), words: { start: $('begin').value, help: $('hint').value.trim(), left: [$('left0').value, $('left1').value], right: [$('right0').value, $('right1').value], tv: [$('tv0').value, $('tv1').value] } });
+  help: help(), link: pick() === 'own' ? { own: $('link').value } : pick() === 'ours' ? { guide: known.guide } : null, names: [...document.querySelectorAll('#names input')].map((i) => i.value.trim()), words: { start: $('begin').value, help: !help() && pick() !== 'none' && $('hint').value.trim().toUpperCase() === 'DOWN: HELP' ? 'DOWN: MANUAL' : $('hint').value.trim(), left: [$('left0').value, $('left1').value], right: [$('right0').value, $('right1').value], tv: [$('tv0').value, $('tv1').value] } });
 // the page about how to play: three headings with two lines each, or nothing if all the lines are empty
 const HEADS = ['WHAT YOU DO', 'WHAT IT DOES', 'THE AIM'];
 $('parts').innerHTML = HEADS.map((h, i) => `<fieldset class="part"><legend class="lab" hidden>Part ${i + 1}</legend><input type="text" class="head" maxlength="30" value="${h}" aria-label="Heading ${i + 1}" autocomplete="off" spellcheck="false"><input type="text" maxlength="30" aria-label="${h}, first line" autocomplete="off" spellcheck="false"><input type="text" maxlength="30" aria-label="${h}, second line" autocomplete="off" spellcheck="false"></fieldset>`).join('');
@@ -185,7 +197,7 @@ const help = () => { const parts = boxes.map(([h, a, b]) => ({ head: h.value.tri
 const setHelp = (h) => boxes.forEach((b, i) => { b[0].value = h?.parts[i].head ?? HEADS[i]; b[1].value = h?.parts[i].lines[0] ?? ''; b[2].value = h?.parts[i].lines[1] ?? ''; });
 const okay = (t) => [...t.toUpperCase()].every((c) => GLYPHS.includes(c));
 function check(w) {
-  if (!w.text) return 'Type a name for the title.';
+  if (!w.text) return 'Type a name for the title.'; const l = w.link?.own !== undefined && ownLink(w.link.own); if (l?.error) return l.error;
   const bad = [w.text.replace('\n', ''), ...w.names, ...Object.values(w.words).flat(), ...(w.help ? [...w.help.parts.flatMap((p) => [p.head, ...p.lines]), ...w.help.foot] : [])].flatMap((t) => [...t.toUpperCase()]).find((c) => !GLYPHS.includes(c));
   return bad ? `The title can't draw ${bad}. It has letters, numbers and - . , ! ' / + & ? :` : '';
 }
@@ -194,7 +206,7 @@ function refresh(now) { clearTimeout(later); later = setTimeout(update, now ? 0 
 async function update() {
   const w = want(); wrong = check(w); for (const r of document.querySelectorAll('input[name=hue]')) { const l = LOOKS[r.value]; r.nextElementSibling.style.background = $('solid').checked ? colour(l[6]) : `linear-gradient(${[...l].reverse().map((c, k) => `${colour(c)} ${k * 10}% ${k * 10 + 10}%`).join(',')})`; }
   if (busy) return; const me = ++turn;
-  if (!wrong) try { await (info ? ask('look', { want: w, page: reading }) : ask('demo', { want: w })); } catch (e) { wrong = e.message === 'full' ? 'That is more than the cartridge can hold. Try fewer names, one figure, or no page about how to play.' : e.message; }
+  if (!wrong) try { await (info ? ask('look', { want: w, page: reading }) : ask('demo', { want: w })); } catch (e) { wrong = e.message === 'full' ? 'That is more than the cartridge can hold. Try fewer names, one figure, no QR code, or no page about how to play.' : e.message; }
   if (me !== turn || busy) return;
   $('play').disabled = $('save').disabled = !!wrong || !info; if (wrong) say(wrong, true); else if (info) say(ready()); else if (!mine) say('Choose your file first.');
 }
@@ -218,19 +230,27 @@ async function take(file) {
   mine = rom; fileName = file.name; info = null; busy = true; turn++; $('rest').disabled = true; $('figs').replaceChildren(); $('figopts').hidden = true; $('gameline').hidden = true; $('names').replaceChildren();
   $('which').classList.remove('bad'); $('which').textContent = file.name; $('drop').classList.add('ok'); [$('l1').value, $('l2').value] = [...title(file.name), '']; known = null; plain();
   $('file').disabled = true; $('tvnote').textContent = 'Playing your game to see how it works. This takes up to a minute.'; say('Studying the game. You can change the title while you wait.');
-  const k = await ask('know', { bytes: rom }).catch(() => null); if (k) { [$('l1').value, $('l2').value] = [...k.title, '']; setHelp(k.help); known = k; if (k.link) { $('guide').href = 'https://title-cart.retroverse.studio/M/' + k.guide + '/'; if (!k.paddles) $('foot').value = 'DOWN: MANUAL'; } if (k.paddles) { $('begin').value = 'RESET STARTS'; $('hint').value = ''; } for (const id of ['left', 'right']) if (k[id]) [$(id + '1').value, $(id + '0').value] = k[id]; say('We know this one, so its words are filled in. Studying it now. You can change the title while you wait.'); }
+  const k = await ask('know', { bytes: rom }).catch(() => null); if (k) { [$('l1').value, $('l2').value] = [...k.title, '']; setHelp(k.help); known = k; if (k.guide) $('guide').href = 'https://title-cart.retroverse.studio/M/' + k.guide + '/'; if (k.paddles) { $('begin').value = 'RESET STARTS'; $('hint').value = ''; } for (const id of ['left', 'right']) if (k[id]) [$(id + '1').value, $(id + '0').value] = k[id]; say('We know this one, so its words are filled in. Studying it now. You can change the title while you wait.'); }
   let r; try { r = await ask('study', { bytes: rom, rows: ['left', 'right'] }); } catch (e) { r = { ok: false, why: e.message }; }
   busy = false; $('file').disabled = false; $('bar').style.width = 0;
   if (!r.ok) { $('tvnote').textContent = 'An example, with figures of our own.'; mine = null; await update(); say(r.why === 'clash' ? 'Sorry, this game can\'t have a title. It uses the addresses that both kinds of 8K cartridge need for switching banks.' : `Sorry, this one does not work yet. Every version the page made went wrong when it was tried (${r.why}).`, true); return; }
   info = r; $('rest').disabled = false; fill(k);
   const extra = ['left', 'right'].filter((id) => k?.[id] && !r.uses[id] && $(id).checked);          // on the menu only because the manual says so: the first to go if it is all too much
+  if (pick() === 'ours') try { await ask('look', { want: want() }); } catch { choose('none'); }
   if (extra.length) try { await ask('look', { want: want() }); } catch { for (const id of extra) $(id).checked = false; }
   refresh(true);
   $('tvnote').textContent = 'Your title, running. Choose Play here to try it.';
 }
 // every word that belongs to one game, back to how it was
 const FIRST = ['left1', 'left0', 'right1', 'right0', 'tv1', 'tv0', 'begin', 'foot', 'hint'].map((id) => [id, $(id).value]);
-function plain() { $('codeline').hidden = true; $('code').checked = false; for (const [id, v] of FIRST) $(id).value = v; setHelp(null); }
+// what the QR code opens. The line at the foot of the page about how to play follows it
+function choose(k) {
+  $({ ours: 'ours', own: 'own', none: 'nocode' }[k]).checked = true; $('ownline').hidden = k !== 'own'; const on = k !== 'none', f = $('foot');
+  if (f.value.trim().toUpperCase() === (on ? 'SEE MANUAL' : 'DOWN: MANUAL') && !(on && known?.paddles)) f.value = on ? 'DOWN: MANUAL' : 'SEE MANUAL';
+}
+function linked() { const l = ownLink($('link').value), n = $('linknote'); n.classList.toggle('bad', !!l.error && !!$('link').value.trim()); n.textContent = l.error ?? `This opens ${l.host}, the address you typed, and not a page of ours. Try it on your phone before you give the cartridge to anyone.`; }
+const CODENOTE = $('codenote').textContent;
+function plain() { $('oursline').hidden = $('oursnote').hidden = true; $('link').value = ''; linked(); for (const [id, v] of FIRST) $(id).value = v; choose('none'); setHelp(null); }
 function fill(old) {
   const told = old ?? {};                           // a few seconds of play can miss what a switch does, and the manual does not
   const r = info; $('figs').replaceChildren(...r.figures.map((f, i) => {
@@ -244,7 +264,7 @@ function fill(old) {
   $('names').replaceChildren(...(r.games > 1 ? Array.from({ length: r.games }, (_, i) => { const l = document.createElement('label'), n = document.createElement('input'); n.type = 'text'; n.maxLength = 12; l.append(`Game ${i + 1}`, n); return l; }) : []));
   for (const [k, id, name] of [['left', 'left', 'Left difficulty switch'], ['right', 'right', 'Right difficulty switch'], ['tv', 'tvt', 'TV type switch']]) { const can = r.rows.includes(k); $(id).disabled = !can; $(id).checked = can && (r.uses[k] && k !== 'tv' || !!told[k]); $(id + 'lab').textContent = name + (!can ? ' (can\'t be moved to the menu in this game)' : r.uses[k] || told[k] ? ' (this game uses it)' : ' (we saw no effect)'); }
   if (told.names?.length === r.games) [...document.querySelectorAll('#names input')].forEach((n, i) => { n.value = told.names[i]; });
-  $('codeline').hidden = !told.link || !r.help; $('code').checked = !!told.link && r.help;
+  $('oursline').hidden = $('oursnote').hidden = !told.guide || !r.code; $('codebox').disabled = !r.code; $('codenote').textContent = r.code ? CODENOTE : 'This game leaves no room in the cartridge for a QR code.'; choose(told.guide && r.code ? 'ours' : 'none');
   $('back').disabled = !r.back; $('back').checked = r.back;
   for (const i of document.querySelectorAll('#helpbox input')) i.disabled = !r.help; $('helpnote').textContent = r.help ? HELPNOTE : 'This game leaves no room in the cartridge for a page about how to play.';
 }
@@ -253,8 +273,9 @@ for (const n of ['dragover', 'dragleave', 'drop']) document.addEventListener(n, 
 let when = 100;
 $('figs').addEventListener('change', (e) => { e.target.dataset.when = ++when; const on = [...document.querySelectorAll('#figs input:checked')].sort((a, b) => a.dataset.when - b.dataset.when); while (on.length > 2) on.shift().checked = false; });
 // while somebody writes that page, the television shows it
-document.querySelector('main').addEventListener('focusin', (e) => { const now = e.target.id === 'code' && e.target.checked ? 'code' : e.target.closest('#helpbox') ? 'help' : ''; if (now !== reading) { reading = now; if (info && !playing) refresh(true); } });
-$('code').addEventListener('change', () => { const on = $('code').checked, f = $('foot'); reading = on ? 'code' : 'help'; if (f.value.trim().toUpperCase() === (on ? 'SEE MANUAL' : 'DOWN: MANUAL')) f.value = on ? 'DOWN: MANUAL' : 'SEE MANUAL'; });
+document.querySelector('main').addEventListener('focusin', (e) => { const now = e.target.closest('#codebox') ? (pick() === 'none' ? '' : 'code') : e.target.closest('#helpbox') ? 'help' : ''; if (now !== reading) { reading = now; if (info && !playing) refresh(true); } });
+$('codebox').addEventListener('change', (e) => { if (e.target.name === 'code') { choose(pick()); reading = pick() === 'none' ? '' : 'code'; } });
+$('link').addEventListener('input', linked);
 document.querySelector('main').addEventListener('input', (e) => { if (e.target.id !== 'file') refresh(); });
 
 // --- keeping it and playing it ---

@@ -101,8 +101,9 @@ Bright  ds 1            ; colours of the menu: the line being changed, the other
 Dull    ds 1
 Hint    ds 1
 Extra   ds 1            ; how many times to wait below the picture: 1, or 2 for PAL
-HasHelp ds 1            ; 1 if there is a page about how to play
+HasHelp ds 1            ; what down opens: 1 the page about how to play, 3 the QR code if there is no page, 0 nothing
 Shows   ds 1            ; 2, or 3 with a QR code: how many screens take turns
+Home    ds 1            ; where a press on the QR code goes: 1 the page about how to play, 0 the title
 Hinted  ds 1            ; 1 if the last line of the menu takes turns with the words about that page
     PIECE 1
 ShapeA  ds 8            ; where the shapes are: low, high for each of four frames
@@ -190,6 +191,10 @@ F_Sync sta WSYNC
     lsr
     bcs F_Busy          ; (but not if somebody asked for one)
     adc #1
+    cmp HasHelp         ; (no page: straight to the code)
+    bcs F_Any
+    lda #2
+F_Any
     cmp Shows
     bcc F_Next
     lda #0
@@ -770,9 +775,9 @@ Turn
     ldx HELP
     cpx #4
     beq T_To            ; the code came by itself: to the title
-    lda #1
+    lda Home
     cpx #3
-    beq T_To            ; the code: back to the page
+    beq T_To            ; the code: back to the page, if there is one
     tya
     and #$20
     bne T_Title
@@ -918,9 +923,10 @@ H_Rest rts
 Gap .byte 13,4,4,12,4,4,12,4,4,15       ; TV lines above each, from the bottom one up
 Ink ds 10                               ; and their colours
 
-; --- a QR code, for a phone: 25 squares by 25, each 4 dots by 6 TV lines ---
+; --- a QR code, for a phone: 25 squares by 25, each 4 dots by 6 TV lines, or 33 by 33, each 4 by 5 ---
 ; Dark squares on a white card, all in the playfield, so it is steady and large. make.js fills
-; in the four addresses Q_0 to Q_3, each a strip of 31 rows, three of them blank at each end.
+; in the addresses Q_0 to Q_3, each a strip of rows. It also sets the numbers at QAbove,
+; QRows, QHigh and QLeft, and for the larger code puts lda Par,x at Q_4, which takes as long.
     PIECE 9
 Code
     lda #$0E
@@ -929,12 +935,13 @@ Q_Wait lda INTIM
     bne Q_Wait
     sta WSYNC
     sta VBLANK
-    ldx #2
+QAbove ldx #2
     jsr Skip
-    ldx #30
-Q_Row ldy #6
+QRows ldx #30
+Q_Row
+QHigh ldy #6
 Q_Line sta WSYNC
-    lda #$80            ; 2: the card's left edge
+QLeft lda #$80          ; 2: the card's left edge
     sta PF0             ; 5
 Q_0 lda Par,x           ; 9
     sta PF1             ; 12
@@ -951,12 +958,13 @@ Q_3 lda Par,x           ; 38
     sta PF1             ; 43: gone by at 39, and wanted at 55
     nop                 ; 45
     nop                 ; 47
-    lda #$0F            ; 49: the right edge
-    sta PF2             ; 52: gone by at 50, and wanted at 65
-    dey                 ; 54
-    bne Q_Line          ; 57
-    dex                 ; 58
-    bpl Q_Row           ; 61
+Q_4 lda #$0F            ; 49: the right edge
+    nop                 ; 51
+    sta PF2             ; 54: gone by at 50, and wanted at 65
+    dey                 ; 56
+    bne Q_Line          ; 59
+    dex                 ; 61
+    bpl Q_Row           ; 64
     sta WSYNC
     lda #0
     sta PF0

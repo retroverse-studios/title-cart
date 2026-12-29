@@ -30,7 +30,7 @@ The knowledge: how the 2600 works, and the F8 and 0840 ways of switching banks, 
 
 I check the work by playing it. I play every game in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those next. This is the first version, and what I find when I try it will go in [`JOURNAL.md`](JOURNAL.md). I do not review the code line by line; the automated checks do that job.
 
-The page checks every cartridge it makes by playing it beside the original before offering it. `make test` does the same for a whole folder of ROMs, asks Stella what it takes each file for, checks the page about how to play dot for dot for every game the page recognises, and opens the finished page in a browser to check that it works from disk and sends nothing. [`docs/how-it-works.md`](docs/how-it-works.md) says what these checks can miss.
+The page checks every cartridge it makes by playing it beside the original before offering it. `make test` does the same for a whole folder of ROMs, asks Stella what it takes each file for, checks the page about how to play dot for dot for every game the page recognises, checks the QR codes square by square, and opens the finished page in a browser to check that it works from disk and sends nothing. [`docs/how-it-works.md`](docs/how-it-works.md) says what these checks can miss.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/title-cart/issues) or send a pull request.
 

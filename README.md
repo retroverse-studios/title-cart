@@ -40,7 +40,7 @@ There are no games here, and no changed ones. Please keep the files you make to 
 
 ## Playing
 
-On the title, up and down move between lines, left and right change them, and the button starts. Down past the last line shows how to play, and any press goes back. It also comes up by itself when nobody touches the title, which is how paddle players reach it. For *Combat*, down again shows a QR code: a phone that reads it opens [a short guide](https://title-cart.retroverse.studio/M/COMBAT/) with the controls, the switches, all 27 games and a link to the manual. The other games have no guide yet. In the game, SELECT goes back to the title and ends the game you were in.
+On the title, up and down move between lines, left and right change them, and the button starts. Down past the last line shows how to play, and any press goes back. It also comes up by itself when nobody touches the title, which is how paddle players reach it. Down again shows a QR code, if you chose one. For *Combat* it can open [our short guide](https://title-cart.retroverse.studio/M/COMBAT/), with the controls, the switches, all 27 games and a link to the manual. The other games have no guide yet. For any game it can open a link of your own instead: an `https://` address of up to 78 characters. We never see those addresses, and we do not check them. If somebody gives you a cartridge, look at the address your phone shows before you open it. In the game, SELECT goes back to the title and ends the game you were in.
 
 In Stella, the arrow keys and Space are the joystick, F2 is RESET and F1 is SELECT. On a Mac laptop, hold Fn as well.
 

@@ -107,7 +107,7 @@ export function places(rom, facts) {
 /*
   want: { text, ramp (16 colours from the bottom), figures: [{ frames, size, turns, mirror }], rows: ['left','right','tv'],
           names: [...], words: { start, help, left: [B, A], ... }, select: go back to the title, menu: bool, colours: [bright, dull, hint], begin: {},
-          help: the page about how to play (see helpPage), or nothing, inks: its colours, link: an address for the QR code behind that page }
+          help: the page about how to play (see helpPage), or nothing, inks: its colours, link: an address for the QR code behind that page, or in its place }
   Returns { rom, scheme, way } or throws.
 */
 export function make(rom, facts, want, part) {
@@ -156,8 +156,8 @@ function build(rom, facts, want, part) {
   // 2. the title, in the first of its places that keeps clear of those
   const went = new Map();                       // page of the title -> page of the bank
   // the last two pieces draw the page about how to play and the QR code, and stay out if there is none
-  const help = want.help ? helpPage(want.help, want.inks) : null, code = help && want.link ? strips(qr(want.link)) : null;
-  for (const [from, len] of part.pieces.slice(0, code ? 10 : help ? 9 : 8).sort((x, y) => y[1] - x[1])) {
+  const help = want.help ? helpPage(want.help, want.inks) : null, code = want.link ? strips(qr(want.link)) : null;
+  for (const [from, len] of part.pieces.filter((_, i) => i < 8 || (i === 8 ? help : code)).sort((x, y) => y[1] - x[1])) {
     let p = 0; while (p < 16 && !room(p << 8, len)) p++; if (p === 16) throw new Error('crowded');
     for (let k = 0; k << 8 < len; k++) went.set((from >> 8) + k, p + k);
     const bytes = [...part.code.subarray(from, from + len)]; claim(p << 8, bytes);
@@ -189,7 +189,7 @@ function build(rom, facts, want, part) {
 
   // 4. the menu
   const W = { start: 'FIRE STARTS', help: 'DOWN: HELP', left: ['LEFT B', 'LEFT A'], right: ['RIGHT B', 'RIGHT A'], tv: ['B-W', 'COLOR'], ...want.words };
-  const lines = [W.start, ...(opts.includes('left') ? W.left : ['', '']), ...(opts.includes('right') ? W.right : ['', '']), ...(opts.includes('tv') ? W.tv : ['', '']), '', help ? W.help : ''];
+  const lines = [W.start, ...(opts.includes('left') ? W.left : ['', '']), ...(opts.includes('right') ? W.right : ['', '']), ...(opts.includes('tv') ? W.tv : ['', '']), '', help || code ? W.help : ''];
   const kept = new Map(), text = (t) => { if (!kept.has(t)) kept.set(t, store(small(t), true)); return kept.get(t); };
   const placed = lines.map(text); set('WordLo', placed.map(LO)); set('WordHi', placed.map(HI));
   const named = games > 1 && (want.names ?? []).some(Boolean);
@@ -200,9 +200,12 @@ function build(rom, facts, want, part) {
   set('Most', [games, opts.includes('left') ? 2 : 0, opts.includes('right') ? 2 : 0, opts.includes('tv') ? 2 : 0]);
   set('Start', [Math.min(want.begin?.game ?? 0, games - 1), want.begin?.left ?? 255, want.begin?.right ?? 255, want.begin?.tv ?? 255]);
   set('Bright', want.colours?.[0] ?? 0x0e); set('Dull', want.colours?.[1] ?? 0x98); set('Hint', want.colours?.[2] ?? 0x2a);
-  set('HasHelp', help ? 1 : 0); set('Shows', code ? 3 : 2); set('Hinted', help && W.help ? 1 : 0);
+  set('HasHelp', help ? 1 : code ? 3 : 0); set('Shows', code ? 3 : 2); set('Home', help ? 1 : 0); set('Hinted', (help || code) && W.help ? 1 : 0);
   if (help) { set('Ink', help.ink); help.strips.forEach((b, i) => point('H_' + i, store(b, true))); }
-  if (code) code.forEach((b, i) => point('Q_' + i, store(b, true)));
+  if (code) {
+    code.strips.forEach((b, i) => point('Q_' + i, store(b, true))); if (code.strips.length > 4) ours[S('Q_4')] = 0xbd;    // lda Par,x
+    for (const [n, v] of [['QAbove', code.above], ['QRows', code.rows - 1], ['QHigh', code.high], ['QLeft', code.left]]) ours[S(n) + 1] = v;
+  }
   // TV lines: 262 for NTSC, 312 for PAL
   set('Top', facts.pal ? 68 : 43); set('Bottom', facts.pal ? 36 : 37); set('Extra', facts.pal ? 2 : 1);
 
