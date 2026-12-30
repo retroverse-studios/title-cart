@@ -68,6 +68,7 @@ If one fails it tries again with less: without SELECT going back, without the sw
 - A fault that takes more than a few seconds of play to appear.
 - A game that reads the switches through a pointer or from code it copies into memory. Those reads are left alone, so the menu's switches have no effect there.
 - A small thing drawn in the wrong place. The picture check only objects when half the edges do not match.
-- A count of the games that is wrong because SELECT does something unusual. *Maze Craze* chooses its games in its own way and shows as one game.
+- A count of the games that is wrong because SELECT does something unusual. *Maze Craze* chooses its games in its own way and shows as one game. *Lost Luggage* shows 21, which is probably too many.
+- The number a game goes by. The menu counts from the one SELECT is on when the console is switched on. In a game the page does not know, that may not be the game's own number 1.
 - Paddle and keypad games: the title reads the joystick, SELECT and RESET.
 - Anything a real console does that the emulator in the page does not.

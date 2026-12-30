@@ -5,6 +5,7 @@
 //
 // To add a game: its MD5 (`md5 file.bin`), the title, what the switches do as [at A, at B], the names of
 // its games in order, and three pairs of lines of about 24 letters. `make test` checks that they fit.
+// `guide` is the page a phone opens, site/M/<name>/, eight letters at the most. written from src/guides.mjs.
 // `first` is for a game that is not at its own game 1 when it is switched on: how many times SELECT is
 // pressed to get there, for every version of it or by MD5. The menu then starts at game 1.
 const GAMES = [
@@ -82,51 +83,51 @@ const GAMES = [
     help: [['MOVE THE BOWLER, AND FIRE', 'TO BOWL.'], ['GAMES 1 TO 4 LET YOU BEND', 'THE BALL AS IT ROLLS.'], ['TEN FRAMES, TWO BALLS IN', 'EACH. 300 IS PERFECT.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareLabelID=360
     md5: ['3e90cf23106f2e08b2781e41299de556', '791bc8aceb6b0f4d9990d6062b30adfa'],
-    title: ['PITFALL!'],
+    title: ['PITFALL!'], guide: 'PITFALL',
     help: [['RUN WITH THE STICK. FIRE', 'JUMPS AND GRABS VINES.'], ['LOGS COST POINTS. SNAKES,', 'PITS AND CROCS, A LIFE.'], ['FIND 32 TREASURES IN 20', 'MINUTES.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareLabelID=409
     md5: ['393948436d1f4cc3192410bb918f9724', '927d422d6335018da469a9a07cd80390', 'd5e17022d1ecc20fd9b53dc464c302f1'],
-    title: ['RIVER', 'RAID'], left: ['STRAIGHT', 'STEERABLE'], names: ['1 PLAYER', '2 PLAYERS'],
+    title: ['RIVER', 'RAID'], guide: 'RIVER', left: ['STRAIGHT', 'STEERABLE'], names: ['1 PLAYER', '2 PLAYERS'],
     help: [['STEER. PUSH TO SPEED UP,', 'PULL TO SLOW. FIRE SHOOTS.'], ['FUEL RUNS OUT. FLY OVER A', 'FUEL TANK TO FILL UP.'], ['SHOOT SHIPS, PLANES AND', 'BRIDGES. MISS THE BANKS.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareLabelID=257
     md5: ['5428cdfada281c569c74c7308c7f2c26', 'af6ab88d3d7c7417db2b3b3c70b0da0a', 'b09b79c9628878be051e89f7f1e77378', 'f9e99596345a84358bc5d1fbe877134b'],
-    title: ['KABOOM!'], left: ['SMALL PAILS', 'BIG PAILS'], names: ['1 PLAYER', '2 PLAYERS'], paddles: true,
+    title: ['KABOOM!'], guide: 'KABOOM', left: ['SMALL PAILS', 'BIG PAILS'], names: ['1 PLAYER', '2 PLAYERS'], paddles: true,
     help: [['TURN THE PADDLE. BUTTON', 'STARTS THE BOMBS.'], ['THE BOMBER DROPS BOMBS,', 'FASTER AND FASTER.'], ['CATCH THEM ALL. A MISS', 'COSTS A BUCKET.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareLabelID=192
     md5: ['2ec6b045cfd7bc52d9cdfd1b1447d1e5', '851cc1f3c64eaedd10361ea26345acea', '8e0ab801b1705a740b476b7f588c6d16', 'e4afe157c09962cf39cdb25845d83d47'],
-    title: ['FREEWAY'], left: ['LEFT: CURB', 'LEFT: LANE'], right: ['RIGHT: CURB', 'RIGHT: LANE'], names: ['CHICAGO', 'SEATTLE', 'LOS ANGELES', 'SAN FRAN', 'DETROIT', 'WASHINGTON', 'DALLAS', 'NEW YORK'],
+    title: ['FREEWAY'], guide: 'FREEWAY', left: ['LEFT: CURB', 'LEFT: LANE'], right: ['RIGHT: CURB', 'RIGHT: LANE'], names: ['CHICAGO', 'SEATTLE', 'LOS ANGELES', 'SAN FRAN', 'DETROIT', 'WASHINGTON', 'DALLAS', 'NEW YORK'],
     help: [['PUSH THE STICK TO WALK,', 'PULL IT TO STEP BACK.'], ['TEN LANES OF TRAFFIC, AND', 'A HIT KNOCKS YOU BACK.'], ['CROSS THE ROAD MORE OFTEN', 'THAN THE OTHER CHICKEN.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=882
     md5: ['25f2e760cd7f56b88aac88d63757d41b', '277cca62014fceebb46c549bac25a2e3', 'c2bcd8f2378c3779067f3a551f662bb7', 'c3ef5c4653212088eda54dc91d787870'],
-    title: ['BOXING'], left: ['LEFT SLOW', 'LEFT NORMAL'], right: ['RIGHT SLOW', 'RIGHT NORMAL'], names: ['V COMPUTER', '2 PLAYERS'],
+    title: ['BOXING'], guide: 'BOXING', left: ['LEFT SLOW', 'LEFT NORMAL'], right: ['RIGHT SLOW', 'RIGHT NORMAL'], names: ['V COMPUTER', '2 PLAYERS'],
     help: [['MOVE WITH THE STICK, AND', 'PRESS FIRE TO PUNCH.'], ['A JAB SCORES ONE. A CLOSE', 'PUNCH SCORES TWO.'], ['LEAD AFTER TWO MINUTES,', 'OR GET 100 POINTS.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareLabelID=80
     md5: ['114c599454d32f74c728a6e1f71012ba', 'c1cb228470a87beb5f36e90ac745da26'],
-    title: ['CHOPPER', 'COMMAND'], left: ['SLOW FIRE', 'FAST FIRE'], names: ['CADET 1P', 'CADET 2P', 'COMMANDER 1P', 'COMMANDER 2P'],
+    title: ['CHOPPER', 'COMMAND'], guide: 'CHOPPER', left: ['SLOW FIRE', 'FAST FIRE'], names: ['CADET 1P', 'CADET 2P', 'COMMANDER 1P', 'COMMANDER 2P'],
     help: [['FLY WITH THE STICK. HOLD', 'FIRE TO KEEP SHOOTING.'], ['THEIR MISSILES SPLIT UP.', 'DODGE THEM.'], ['CLEAR THE SKY AND SAVE', 'THE TRUCKS.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareLabelID=297
     md5: ['049626cbfb1a5f7a5dc885a0c4bb758e', '318a9d6dda791268df92d72679914ac3', '3d934bb980e2e63e1ead3e7756928ccd'],
-    title: ['MEGAMANIA'], left: ['SLOW SHOTS', 'FAST SHOTS'], names: ['GUIDED 1P', 'GUIDED 2P', 'STRAIGHT 1P', 'STRAIGHT 2P'],
+    title: ['MEGAMANIA'], guide: 'MEGA', left: ['SLOW SHOTS', 'FAST SHOTS'], names: ['GUIDED 1P', 'GUIDED 2P', 'STRAIGHT 1P', 'STRAIGHT 2P'],
     help: [['MOVE LEFT AND RIGHT, AND', 'PRESS FIRE TO SHOOT.'], ['BURGERS, BUGS AND TYRES', 'COME DOWN IN WAVES.'], ['CLEAR EACH WAVE BEFORE', 'YOUR ENERGY RUNS OUT.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareLabelID=163
     md5: ['6a82b8ecc663f371b19076d99f46c598', '94b92a882f6dbaa6993a46e2dcc58402'],
-    title: ['ENDURO'],
+    title: ['ENDURO'], guide: 'ENDURO',
     help: [['HOLD FIRE TO GO FASTER.', 'STEER, AND PULL TO BRAKE.'], ['SNOW, FOG AND NIGHT MAKE', 'THE ROAD HARDER.'], ['PASS 200 CARS THE FIRST', 'DAY, THEN 300 A DAY.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareLabelID=182
     md5: ['571c6d9bc71cb97617422851f787f8fe', '85227160f37aaa29f5e3a6c7a3219f54', 'b8865f05676e64f3bec72b9defdacfa7', 'ecfa04523dde82fe42cdc7315a8f61b6'],
-    title: ['FISHING', 'DERBY'], names: ['V COMPUTER', '2 PLAYERS'],
+    title: ['FISHING', 'DERBY'], guide: 'FISHING', names: ['V COMPUTER', '2 PLAYERS'],
     help: [['MOVE THE LINE. WHEN ONE', 'BITES, HOLD FIRE TO REEL.'], ['A SHARK TAKES FISH OFF', 'YOUR HOOK.'], ['LAND 99 POUNDS FIRST.', 'DEEP FISH WEIGH MORE.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareLabelID=434
     md5: ['60bbd425cb7214ddb9f9a31948e91ecb', 'b76fbadc8ffb1f83e2ca08b6fb4d6c9f', 'e1f88da6da8a7d521ca1dcbf2bc6978b', 'eec61cc4250df70939d48fe02d7122ac'],
-    title: ['SKIING'], left: ['OPEN WOODS', 'STAY ON RUN'], right: ['JUMP BUMPS', 'AUTO JUMP'], names: ['SLALOM 20', 'SLALOM 40', 'SLALOM 30', 'SLALOM 50', 'SLALOM NEW', 'HILL 200M', 'HILL 300M', 'HILL 500M', 'HILL 900M', 'HILL NEW'],
+    title: ['SKIING'], guide: 'SKIING', left: ['OPEN WOODS', 'STAY ON RUN'], right: ['JUMP BUMPS', 'AUTO JUMP'], names: ['SLALOM 20', 'SLALOM 40', 'SLALOM 30', 'SLALOM 50', 'SLALOM NEW', 'HILL 200M', 'HILL 300M', 'HILL 500M', 'HILL 900M', 'HILL NEW'],
     help: [['TURN WITH THE STICK. FACE', 'DOWNHILL TO GO FASTEST.'], ['A MISSED GATE COSTS FIVE', 'SECONDS. TREES STOP YOU.'], ['GET TO THE BOTTOM IN THE', 'SHORTEST TIME.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=846
     md5: ['e7dd8c2e6c100044002c1086d02b366e', 'f8240e62d8c0a64a61e19388414e3104'],
-    title: ['BARN', 'STORMING'], left: ['LOW BARNS', 'NORMAL BARNS'], right: ['MORE GEESE', 'FEWER GEESE'], names: ['HEDGE HOPPER', 'CROP DUSTER', 'STUNT PILOT', 'FLYING ACE'],
+    title: ['BARN', 'STORMING'], guide: 'BARN', left: ['LOW BARNS', 'NORMAL BARNS'], right: ['MORE GEESE', 'FEWER GEESE'], names: ['HEDGE HOPPER', 'CROP DUSTER', 'STUNT PILOT', 'FLYING ACE'],
     help: [['HOLD FIRE FOR SPEED. PUSH', 'TO CLIMB, PULL TO DIVE.'], ['WINDMILLS, GEESE AND BARN', 'ROOFS SLOW YOU DOWN.'], ['FLY THROUGH ALL THE BARNS', 'IN THE SHORTEST TIME.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareLabelID=261
     md5: ['25f879ff678130fea615ac418e7943f1', '6c1f3f2e359dbf55df462ccbcdd2f6bf', 'be929419902e21bd7830a7a7d746195d'],
-    title: ['KEYSTONE', 'KAPERS'],
+    title: ['KEYSTONE', 'KAPERS'], guide: 'KEYSTONE',
     help: [['RUN WITH THE STICK. FIRE', 'JUMPS, PULL TO DUCK.'], ['CARTS AND BALLS COST YOU', 'TIME. PLANES COST A KOP.'], ['CATCH THE THIEF BEFORE HE', 'GETS OFF THE ROOF.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareLabelID=134
     md5: ['4901c05068512828367fde3fb22199fe', 'b12a7f63787a6bb08e683837a8ed3f18', 'f0e0addc07971561ab80d9abe1b8d333'],

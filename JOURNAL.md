@@ -121,3 +121,9 @@ Binary to Atari can now make a 4K cartridge of a conversion and send it here, so
 - *Donkey Kong*: the manual does not mention the difficulty switches. Neither one changed anything.
 
 **A build script that would not run.** `tools/rig.sh` was not marked as a program in git, so `make` stopped in a fresh copy of the repo. The disk the work is done on does not keep that mark, which is why it had not shown. It is marked now.
+
+**The last twelve guides.** The twelve from Activision: *Pitfall!*, *River Raid*, *Kaboom!*, *Freeway*, *Boxing*, *Chopper Command*, *Megamania*, *Enduro*, *Fishing Derby*, *Skiing*, *Barnstorming* and *Keystone Kapers*. The first plan was to send their codes straight to the manuals on AtariAge. Michael asked for guides of our own instead, so all 34 games the page knows now have one.
+
+**The page counted some games wrongly.** Running every ROM again showed it. *Spider Fighter*, which has one game, came out with seven: a fault from the day before, when the count was changed so that *Warlords* would show all 23. The page presses SELECT with seven different rests between, and a clock that starts again at each press comes round every seven too. Other counts in sevens were older mistakes, in games that look at SELECT only every few pictures and miss a short press. Now a count in sevens is checked by holding SELECT until the game takes notice, as a person would, at two speeds. *Texas Chainsaw Massacre* went from seven games to two, and *Wabbit* from seven to eight. *Bridge* really has seven, which the first version had missed. *Lost Luggage* is still not settled and keeps its old count.
+
+**All 372 files again, with that fixed.** 360 have a title, as before: 267 start from it, 77 open the game and may need RESET, and 16 have a title only. The new count changed 17 files, none of them among the 34 games the page knows.

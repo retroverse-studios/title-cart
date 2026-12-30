@@ -172,20 +172,20 @@ export async function study(rom, { progress = () => {} } = {}) {
   if (from) {
     s = await start(); s.run(60);
     const quiet = new Uint8Array(128).fill(1), ram0 = s.pia.ram.slice(); for (let i = 0; i < 40; i++) { s.step(); for (const k of ALL) if (s.pia.ram[k] !== ram0[k]) quiet[k] = 0; }
-    const here = s.save(), K = ALL.filter((k) => quiet[k]); let hold = 0;
+    const here = s.save(); let K = ALL.filter((k) => quiet[k]), hold = 0;
     for (const h of [3, 8, 20, 40]) {            // how long must it be held?
       here(); s.run(h + 8); const idle = s.pia.ram.slice(); here(); s.select(true); s.run(h); s.select(false); s.run(8);
       if (K.some((k) => s.pia.ram[k] !== idle[k] && idle[k] === ram0[k])) { hold = h; break; }
     }
-    here();
+    here(); const short = hold;
     if (hold) {
       // uneven rests, so that a clock does not look like something that counts presses
-      const REST = [12, 15, 11, 19, 13, 16, 14]; let states = [], round = 0, more = 0, missed = 0, counter = -1, first = null;
-      const press = () => { s.select(true); s.run(hold); s.select(false); s.run(REST[states.length % REST.length] + more); states.push(s.pia.ram.slice()); };
+      let REST = [12, 15, 11, 19, 13, 16, 14], states = [], round = 0, more = 0, missed = 0, counter = -1, first = null;
+      const press = () => { s.select(true); if (hold) s.run(hold); else { const was = s.pia.ram.slice(); for (let i = 0; i < 48 && K.every((k) => s.pia.ram[k] === was[k]); i++) s.step(); } s.select(false); s.run(REST[states.length % REST.length] + more); states.push(s.pia.ram.slice()); };
       const next = (a, b) => b === ((a + 1) & 255) || ((a & 15) === 9 && b === ((a + 7) & 255));
       const counts = (k) => { let up = 0; for (let i = states.length - 1; i > 0 && next(states[i - 1][k], states[i][k]); i--) up++; return up; };
-      for (const slow of [0, 24]) {              // twice if it looks like two games: some take no notice of a press that comes soon after another
-      if (slow) { if (round !== 2) break; first = { states, round, more, by, back: s.save() }; here(); states = []; round = 0; more = slow; missed = 0; counter = -1; by = []; }
+      const fresh = (slow) => { here(); states = []; round = 0; more = slow; missed = 0; counter = -1; by = []; }, kept = () => ({ K, hold, REST, states, round, more, by, back: s.save() });
+      const go = () => {
       while (states.length < 140 && missed < 12 && !s.crashed) {
         press(); progress(0.24 + 0.3 * (1 - Math.exp(-states.length / 25)));
         if (counter < 0 && states.length >= 6 && states.length <= 16) counter = K.find((k) => counts(k) >= 4) ?? -1;
@@ -205,10 +205,21 @@ export async function study(rom, { progress = () => {} } = {}) {
         const all = K.filter((k) => states.length > 6 && states.some((m, i) => i > 3 && m[k] !== states[3][k])).map((k) => [k, per(k)]).filter((p) => p[1]);
         round = Math.max(0, ...all.map((p) => p[1])); by = all.filter((p) => p[1] === round).map((p) => p[0]);
       }
-      }
+      };
+      go(); if (round === 2) { first = kept(); fresh(24); go(); }      // twice if it looks like two games: some take no notice of a press that comes soon after another
       // two games are two at any speed: a byte that told them apart still goes back and forth
       const still = first?.by.some((k) => { const v = states.slice(3).map((m) => m[k]); return v.length > 3 && v[0] !== v[1] && v.every((x, i) => x === v[i % 2]); });
       if (first && (still || round <= first.round || round > 130)) { first.back(); ({ states, round, more, by } = first); }      // no better: as it was
+      // the seven rests come round too, so a count in sevens may be the rests and not the games. Some games look at SELECT
+      // only every few pictures and miss a short press, and some have a clock that starts again at each press. So count
+      // again, holding SELECT until the game takes notice, with even rests, at two speeds, and without what moves by itself
+      if (round && round % 7 === 0) {
+        const as = kept(), moves = new Set(); here();
+        for (let i = 0; i < 2; i++) { s.select(true); s.run(Math.max(hold, 8)); s.select(false); s.run(12); const was = s.pia.ram.slice(); for (let j = 0; j < 40; j++) { s.step(); for (const k of K) if (s.pia.ram[k] !== was[k]) moves.add(k); } }
+        K = K.filter((k) => !moves.has(k));
+        const even = [24, 41].map((rest) => { hold = 0; REST = [rest]; fresh(0); go(); return kept(); });
+        const use = even[0].round === even[1].round ? even[1] : as; use.back(); ({ K, hold, REST, states, round, more, by } = use);
+      }
       if (round > 1 && round <= 130) {
         // where in the round the game it opens with comes
         const n = states.length; let j = -1; for (let i = n - 1; i >= Math.max(0, n - round); i--) if (by.every((k) => states[i][k] === ram0[k])) { j = i; break; }
@@ -221,7 +232,7 @@ export async function study(rom, { progress = () => {} } = {}) {
         for (const k of K) if (again(k) && order.some((m) => m[k] !== order[0][k])) r.columns.push({ at: k, v: order.map((m) => m[k]) });
         if (!r.columns.length) r.games = 1;
       }
-      r.hold = hold;
+      r.hold = short;
     }
   }
   // Starting sets most of those bytes again from one or two of them. Find the few that are enough.
