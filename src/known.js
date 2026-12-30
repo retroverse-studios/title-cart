@@ -30,7 +30,7 @@ const GAMES = [
     help: [['WALK INTO A THING TO TAKE', 'IT. FIRE DROPS IT.'], ['DRAGONS HUNT YOU, AND A', 'BAT STEALS AND SWAPS.'], ['BRING THE CHALICE TO THE', 'GOLDEN CASTLE.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=1192
     md5: ['6e372f076fb9586aff416144f5cfe1cb', 'fc2233fc116faef0d3c31541717ca2db'],
-    title: ['PAC-MAN'], left: ['LEFT HARD', 'LEFT EASY'], right: ['RIGHT HARD', 'RIGHT EASY'],
+    title: ['PAC-MAN'], guide: 'PACMAN', left: ['LEFT HARD', 'LEFT EASY'], right: ['RIGHT HARD', 'RIGHT EASY'],
     help: [['STEER ROUND THE MAZE AND', 'EAT ALL THE WAFERS.'], ['GHOSTS CHASE YOU. A POWER', 'PILL LETS YOU EAT THEM.'], ['CLEAR THE MAZE TO GET A', 'NEW ONE AND A LIFE.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=1154
     md5: ['1a8204a2bcd793f539168773d9ad6230', '3a2e2d0c6892aa14544083dfb7762782', '9364ad51c321e0f15c96a8c0aff47ceb'],
@@ -74,11 +74,11 @@ const GAMES = [
     help: [['FLY WITH THE STICK. HOLD', 'FIRE TO SEE NEXT DOOR.'], ['KRYPTONITE TAKES YOUR', 'POWERS. LOIS HAS THE CURE.'], ['JAIL SIX CROOKS, MEND THE', 'BRIDGE, BE CLARK AGAIN.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=1437
     md5: ['107cc025334211e6d29da0b6be46aec7', '6e59dd52f88c00d5060eac56c1a0b0d3'],
-    title: ['VIDEO', 'PINBALL'], left: ['LEFT HARD', 'LEFT EASY'], right: ['RIGHT HARD', 'RIGHT EASY'], names: ['1 PLAYER', '2 PLAYERS', '1P HARDER', '2P HARDER'],
+    title: ['VIDEO', 'PINBALL'], guide: 'PINBALL', left: ['LEFT HARD', 'LEFT EASY'], right: ['RIGHT HARD', 'RIGHT EASY'], names: ['1 PLAYER', '2 PLAYERS', '1P HARDER', '2P HARDER'],
     help: [['PULL DOWN, THEN FIRE. LEFT', 'AND RIGHT FLIP.'], ['PUSH THE TABLE TOO HARD', 'AND IT TILTS.'], ['KEEP THREE BALLS UP AS', 'LONG AS YOU CAN.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=879
     md5: ['2aa5e56d36c2e58b6f2856109f2099a9', '82c25d1c35e6ac6f893d1d7c2fc2f9c8', '969b968383d9f0e9d8ffd1056bcaef49', 'a28d872fc50fa6b64eb35981d0f4bb8d', 'c9b7afad3bfd922e006a6bfc1d4f3fe7'],
-    title: ['BOWLING'], names: ['CURVE 1P', 'CURVE 2P', 'STEER 1P', 'STEER 2P', 'STRAIGHT 1P', 'STRAIGHT 2P'],
+    title: ['BOWLING'], guide: 'BOWLING', names: ['CURVE 1P', 'CURVE 2P', 'STEER 1P', 'STEER 2P', 'STRAIGHT 1P', 'STRAIGHT 2P'],
     help: [['MOVE THE BOWLER, AND FIRE', 'TO BOWL.'], ['GAMES 1 TO 4 LET YOU BEND', 'THE BALL AS IT ROLLS.'], ['TEN FRAMES, TWO BALLS IN', 'EACH. 300 IS PERFECT.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareLabelID=360
     md5: ['3e90cf23106f2e08b2781e41299de556', '791bc8aceb6b0f4d9990d6062b30adfa'],
@@ -130,19 +130,19 @@ const GAMES = [
     help: [['RUN WITH THE STICK. FIRE', 'JUMPS, PULL TO DUCK.'], ['CARTS AND BALLS COST YOU', 'TIME. PLANES COST A KOP.'], ['CATCH THE THIEF BEFORE HE', 'GETS OFF THE ROOF.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareLabelID=134
     md5: ['4901c05068512828367fde3fb22199fe', 'b12a7f63787a6bb08e683837a8ed3f18', 'f0e0addc07971561ab80d9abe1b8d333'],
-    title: ['DEMON', 'ATTACK'], left: ['LEFT HARD', 'LEFT EASY'], right: ['RIGHT HARD', 'RIGHT EASY'], names: ['DEMONS 1P', 'DEMONS 2P', 'TRACER 1P', 'TRACER 2P', 'ADVANCED 1P', 'ADVANCED 2P', 'EXPERT 1P', 'EXPERT 2P', 'CO-OP', 'CO-OP HARD'],
+    title: ['DEMON', 'ATTACK'], guide: 'DEMON', left: ['LEFT HARD', 'LEFT EASY'], right: ['RIGHT HARD', 'RIGHT EASY'], names: ['DEMONS 1P', 'DEMONS 2P', 'TRACER 1P', 'TRACER 2P', 'ADVANCED 1P', 'ADVANCED 2P', 'EXPERT 1P', 'EXPERT 2P', 'CO-OP', 'CO-OP HARD'],
     help: [['MOVE LEFT AND RIGHT, AND', 'PRESS FIRE TO SHOOT.'], ['DEMONS SPLIT IN TWO, THEN', 'DIVE AT YOU.'], ['CLEAR A WAVE UNHURT FOR', 'A SPARE BUNKER.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=835
     md5: ['3d2367b2b09c28f1659c082bb46a7334', '9ad36e699ef6f45d9eb6c4cf90475c9f'],
-    title: ['ATLANTIS'], names: ['FULL GAME', 'SIDE GUNS', '2P TEAM', 'EASY'],
+    title: ['ATLANTIS'], guide: 'ATLANTIS', names: ['FULL GAME', 'SIDE GUNS', '2P TEAM', 'EASY'],
     help: [['FIRE THE MIDDLE GUN. HOLD', 'LEFT OR RIGHT FOR A SIDE.'], ['SHIPS PASS LOWER EACH', 'TIME, THEN BURN THE CITY.'], ['SAVE THE CITY. 10,000', 'REBUILDS A PIECE.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=1033
     md5: ['02ced7ea2b7cb509748db6bfa227ebec', '081e2c114c9c20b61acf25fc95c71bf4'],
-    title: ['FROGGER'], left: ['LEFT HARD', 'LEFT EASY'], right: ['RIGHT HARD', 'RIGHT EASY'], names: ['EASY 1P', 'EASY 2P', 'HARDER 1P', 'HARDER 2P', 'SPEEDY 1P', 'SPEEDY 2P'],
+    title: ['FROGGER'], guide: 'FROGGER', left: ['LEFT HARD', 'LEFT EASY'], right: ['RIGHT HARD', 'RIGHT EASY'], names: ['EASY 1P', 'EASY 2P', 'HARDER 1P', 'HARDER 2P', 'SPEEDY 1P', 'SPEEDY 2P'],
     help: [['PUSH THE STICK TO HOP ANY', 'OF FOUR WAYS.'], ['TRAFFIC, THEN A RIVER.', 'YOU HAVE 30 SECONDS.'], ['GET FIVE FROGS HOME.', 'RIDE LOGS AND TURTLES.']] },
   { // https://atariage.com/manual_html_page.php?SoftwareID=990
     md5: ['0894aa7be77521f9df562be8d9555fe6', '36b20c427975760cb9cf4a47e41369e4', '3a526e6a1f9fe918af0f2ce997dfea73'],
-    title: ['DONKEY', 'KONG'],
+    title: ['DONKEY', 'KONG'], guide: 'KONG',
     help: [['RUN AND CLIMB WITH THE', 'STICK. FIRE JUMPS.'], ['BARRELS ROLL, FIREBALLS', 'WANDER. A HAMMER HELPS.'], ['REACH THE TOP BEFORE THE', 'BONUS RUNS OUT.']] },
 ];
 function many(...v) { const out = []; for (let i = 0; i < v.length; i += 2) for (let k = 0; k < v[i + 1]; k++) out.push(v[i]); return out; }
